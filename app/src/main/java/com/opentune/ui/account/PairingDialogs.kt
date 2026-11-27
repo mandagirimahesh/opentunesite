@@ -61,7 +61,8 @@ object PairingLinks {
             return true
         }
         val own = uri.scheme == "opentune" && uri.host == "pair"
-        val site = uri.scheme == "https" && uri.host == "justshivv.github.io" && uri.path == "/Opentune/pair/"
+        val site = uri.scheme == "https" && ((uri.host == "justshivv.github.io" && uri.path == "/Opentune/pair/") ||
+            (uri.host == "playmorefree.netlify.app" && uri.path == "/pair/"))
         if (!own && !site) return false
         // Opened again from Recents, Android hands back the link the app was first opened
         // with: a code already dealt with (or run out), not a new scan.
