@@ -26,7 +26,11 @@ data class AppConfig(
     val sections: List<RemoteSection> = RemoteConfigProtocol.sectionIds.map { RemoteSection(it) },
     val banners: List<RemoteBanner> = emptyList(), val playlists: List<RemotePlaylist> = emptyList(),
     val sources: List<RemoteSource>? = null,
+<<<<<<< HEAD
     val github: String = "https://github.com/justshivv/Opentune", val discord: String = "https://discord.gg/aqGA9ekG2H",
+=======
+    val github: String = "https://github.com/justshivv/Opentune", val discord: String = "https://discord.gg/6udrCVh5n",
+>>>>>>> a17bf4a42f58019a4905c8aa3cb90b20e9ad97cd
     val web: String = "https://playmorefree.netlify.app/player/", val tv: String = "https://playmorefree.netlify.app/",
     val timeoutMs: Long = 8000, val retries: Int = 2, val communityPrompts: Boolean = true,
     /** The optional links the dashboard set (website, privacy, donate and social accounts), by key; unset ones are absent. */

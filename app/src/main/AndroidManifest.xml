@@ -127,6 +127,7 @@
                 <category android:name="android.intent.category.BROWSABLE" />
                 <data android:scheme="https" android:host="justshivv.github.io" android:pathPrefix="/Opentune/pair/" />
                 <data android:scheme="https" android:host="playmorefree.netlify.app" android:pathPrefix="/pair/" />
+<<<<<<< HEAD
             </intent-filter>
             <!-- A watch's pairing code: opentune://watch/#<one-use key>. -->
             <intent-filter>
@@ -150,6 +151,8 @@
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
                 <data android:scheme="opentune" android:host="connect" />
+=======
+>>>>>>> a17bf4a42f58019a4905c8aa3cb90b20e9ad97cd
             </intent-filter>
             <!-- Invites to a Listen together room: opentune://together/<code>. -->
             <intent-filter>
