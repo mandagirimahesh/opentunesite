@@ -2,6 +2,7 @@ import { ArrowUpRight } from 'lucide-react';
 import { useCallback, useEffect, useState } from 'react';
 import { SiYoutubemusic } from 'react-icons/si';
 import { PageHeader } from '@/components/PageHeader';
+import { addonsGuideUrl } from '@/config';
 import { addSource, allowSource, allowSources, checkAccess, hostAllowed, syncPublished, useAddons } from '@/addons/client';
 import { JIOSAAVN_ORIGIN } from '@/addons/jiosaavn';
 import { SourceList } from './SourceList';
@@ -111,7 +112,7 @@ export default function AudioAddonsPage() {
       </form>
       <p className={settingsUi.footer}>The web player plays direct FLAC from servers that allow it. Sources that need a verified lossless output are skipped, because a browser can’t confirm that route, and segmented add-on playback is in the Android app only.</p>
       <p className="mx-4 mt-4">
-        <a href="https://justshivv.github.io/Opentune/addons/" target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 type-body-emphasized text-key transition-opacity hover:opacity-75">
+        <a href={addonsGuideUrl} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 type-body-emphasized text-key transition-opacity hover:opacity-75">
           Build a NepTune add-on <ArrowUpRight size={14} />
         </a>
       </p>

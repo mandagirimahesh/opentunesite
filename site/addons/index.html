@@ -31,7 +31,7 @@
 .layout .toc a:hover { color: var(--ink); background: var(--bg-2); }
 .layout .toc a[aria-current="true"] { color: var(--ink); background: var(--bg-3); }
 article { max-width: 74ch; }
-article section + section { margin-top: clamp(48px, 7vw, 88px); }
+article section ~ section, article .ad-ready { margin-top: clamp(48px, 7vw, 88px); }
 article h2 { font-size: var(--step-3); margin-bottom: 18px; }
 article h3 { margin: 32px 0 12px; }
 article p, article li { color: var(--ink-2); }
@@ -160,6 +160,8 @@ npx wrangler deploy</code></pre></div>
   <p>IDs are opaque and URL-encoded as one path segment. For unencrypted segmented playback use <code>manifest: "hls"</code> or <code>"dash"</code>. File downloads currently require a direct audio file.</p>
 </section>
 
+<div data-placement="rectangle"></div>
+
 <section id="quality" class="reveal">
   <h2>Describe the audio you actually serve.</h2>
   <p>Lossless describes the encoding, not a promise about the original master. Do not relabel AAC or MP3 as FLAC, upsample to claim higher resolution, or advertise 24-bit/192 kHz for every track.</p>
@@ -218,6 +220,7 @@ npx wrangler deploy</code></pre></div>
 </footer>
 
 <script src="../assets/glass.js" defer></script>
+<script src="../assets/ads.js" defer></script>
 <script src="../assets/cursor.js" defer></script>
 <script>
 (() => {

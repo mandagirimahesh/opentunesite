@@ -11,3 +11,6 @@ export const config = {
   extensionManifestUrl: import.meta.env.VITE_EXTENSION_MANIFEST_URL || `${import.meta.env.BASE_URL}downloads/extension.json`,
   androidAppUrl: import.meta.env.VITE_ANDROID_APP_URL || 'https://github.com/justshivv/Opentune/releases/latest',
 } as const;
+
+export const playerGuideUrl = new URL('../player-guide/', config.webPlayerUrl).href;
+export const addonsGuideUrl = new URL('../addons/', config.webPlayerUrl).href;

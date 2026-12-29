@@ -7,7 +7,7 @@ import { SiApplemusic, SiDiscord, SiGithub, SiLastdotfm, SiSpotify, SiTelegram, 
 import { PageHeader } from '@/components/PageHeader';
 import { PrefetchLink } from '@/components/PrefetchLink';
 import { LogoMark } from '@/components/icons/LogoMark';
-import { config } from '@/config';
+import { addonsGuideUrl, config, playerGuideUrl } from '@/config';
 import { isMobileBrowser } from '@/lib/platform';
 import { DesktopCard } from '@/desktop/DesktopCard';
 import { isDesktop } from '@/desktop/desktop';
@@ -408,9 +408,12 @@ export default function SettingsPage() {
           <Section id="about" title="About">
             {isDesktop && <DesktopUpdateSection />}
             <section className={`${settingsUi.group}${isDesktop ? ' mt-5' : ''}`}>
+              {!isDesktop && (
+                <ExternalRow href={playerGuideUrl} icon={<Glyph Icon={Globe} color="#2f7d6d" />} title="Web player guide" />
+              )}
               <ExternalRow href={config.androidAppUrl} icon={<Glyph Icon={Smartphone} color="#2fa84f" />} title="NepTune for Android" value="Download" />
               <ExternalRow href={links.tv} icon={<Glyph Icon={Tv} color="#3478f6" />} title="NepTune on TV" />
-              <ExternalRow href="https://justshivv.github.io/Opentune/addons/" icon={<Glyph Icon={Wrench} color="#e5483a" />} title="Build an add-on" />
+              <ExternalRow href={addonsGuideUrl} icon={<Glyph Icon={Wrench} color="#e5483a" />} title="Build an add-on" />
               <ExternalRow href={links.github} icon={<Glyph Icon={SiGithub} color="#24292f" />} title="Source code" value="GitHub" />
               <ExternalRow href={links.discord} icon={<Glyph Icon={SiDiscord} color="#5865f2" />} title="Community" value="Discord" />
               {/* The website, social accounts, donation page and privacy policy, each only when the dashboard sets it. */}
