@@ -3,7 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>NepTune Web Player Guide — Setup, Shortcuts and Playback</title>
+<title>How to Set Up the NepTune Web Player in Chrome and Firefox</title>
+<meta property="og:title" content="NepTune web player setup and keyboard shortcuts">
+<meta property="og:description" content="Install the browser extension, troubleshoot connections and control your queue from the keyboard.">
+<meta property="og:url" content="https://playmorefree.netlify.app/player-guide/">
+<meta property="og:image" content="https://playmorefree.netlify.app/img/share-card-v3.jpg">
+<meta property="og:type" content="article">
 <meta name="description" content="Connect the NepTune browser extension, learn the player shortcuts, adjust your queue and troubleshoot playback.">
 <link rel="canonical" href="https://playmorefree.netlify.app/player-guide/">
 <link rel="icon" type="image/svg+xml" href="../favicon.svg">
@@ -36,7 +41,16 @@
   <article class="guide">
     <section class="prose" style="padding-bottom:0">
       <h2>Connect your browser</h2>
-      <p>Open the player in the desktop browser profile you normally use for music. The setup window offers the extension for your browser. Follow the installation steps in that window, then switch back to the player tab.</p>
+      <p>Open the <a href="../player/">NepTune web player</a> on your computer. The first time you visit, the setup window offers a ZIP file for your browser. The folder name starts with <code>opentune-extension</code>, after the OpenTune repository.</p>
+      <h3>Chrome, Edge and Brave</h3>
+      <ol>
+        <li>Choose <strong>Download for Chrome</strong> and extract the ZIP into a folder you can keep.</li>
+        <li>Open the browser’s extension manager. In Chrome, type <code>chrome://extensions</code> in the address bar.</li>
+        <li>Turn on <strong>Developer mode</strong> and choose <strong>Load unpacked</strong>. Select the extracted folder that contains <code>manifest.json</code>.</li>
+        <li>Return to the player and check that the first step says <strong>Connected</strong>. Keep the extracted files in place so the browser can load them again.</li>
+      </ol>
+      <h3>Firefox</h3>
+      <p>Extract the Firefox ZIP. Open <code>about:debugging#/runtime/this-firefox</code>, choose <strong>Load Temporary Add-on</strong> and select <code>manifest.json</code> in the extracted folder. Firefox removes temporary extensions when you quit, so repeat this step after restarting Firefox.</p>
       <p>Review the permission prompts for lyric providers and audio add-ons. Each permission lets the extension reach the listed services. If you use multiple browser profiles, check that the extension and the player are in the same one.</p>
       <h2>Choose how a queue ends</h2>
       <p>For a full album in track order, turn off shuffle and repeat. In <strong>Settings → Playback</strong>, turn off <strong>AutoPlay</strong> to stop after the last track. Leave it on to continue with similar music.</p>
@@ -44,7 +58,7 @@
     </section>
     <div data-placement="sidebar"></div>
     <section class="prose">
-      <h2>Keyboard shortcuts</h2>
+      <h2 id="shortcuts">Keyboard shortcuts</h2>
       <p>Click outside the search field before using single-key shortcuts. On a Mac, use Command in place of Ctrl.</p>
       <table>
         <thead><tr><th scope="col">Action</th><th scope="col">Keys</th></tr></thead>
@@ -64,6 +78,8 @@
       <h2>If the player stays on “Connecting”</h2>
       <p>Open your browser’s extensions page and check that NepTune is enabled. Reload the extension first, then reload the player tab. If the setup window reports an outdated extension, install the version it offers.</p>
       <p>If playback works but lyrics are missing, try another track. If no tracks show lyrics, check the extension’s site permissions for lyric providers.</p>
+      <h2>Listening on a mobile hotspot?</h2>
+      <p>An hour at 320 kbps transfers about 144 MB of audio. Use the <a href="../music-data-calculator/">music streaming data calculator</a> to compare bitrates or see how long your data allowance will last.</p>
     </section>
   </article>
   <div data-placement="multiplex"></div>

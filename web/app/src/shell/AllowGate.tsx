@@ -1,6 +1,7 @@
 import { Check } from 'lucide-react';
 import { useCallback, useEffect, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
+import { playerGuideUrl } from '@/config';
 import { allowSources, checkAccess, syncPublished, useAddons } from '@/addons/client';
 import { currentBrowser, downloadsFor } from '@/extension/downloads';
 import { recheckExtension, useExtension } from '@/extension/useExtension';
@@ -239,7 +240,7 @@ function GateDialog(props: GateProps) {
               : 'Your lossless sources are on hosts NepTune hasn’t been allowed to reach yet. Allow them here or later in Settings.'
             : allDone
               ? 'The extension is connected and can reach your lyric providers and audio add-ons.'
-              : 'The NepTune extension does the work a web page isn’t allowed to: playback, sign-in, lyrics from most providers and lossless add-ons. Finish these steps to start listening.'}
+              : <>The NepTune extension connects playback, sign-in, lyrics and audio add-ons. Follow the steps below or open the <a className="text-key underline" href={playerGuideUrl} target="_blank" rel="noreferrer">web player setup guide</a>.</>}
         </p>
 
         <ol className="mt-3 divide-y-[0.5px] divide-divider" aria-live="polite">

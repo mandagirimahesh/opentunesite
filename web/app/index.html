@@ -6,8 +6,11 @@
     <meta name="color-scheme" content="light dark" />
     <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#1f1f1f" />
     <meta name="theme-color" media="(prefers-color-scheme: light)" content="#ffffff" />
-    <title>NepTune · Web player</title>
-    <meta name="description" content="Listen with NepTune in your browser. Your music library, lyrics and community audio add-ons." />
+    <title>NepTune Web Player | Listen to Music with Synced Lyrics</title>
+    <meta name="description" content="Open the NepTune music player in Chrome, Edge, Brave or Firefox. Connect the browser extension to search for music, build a queue and follow synced lyrics." />
+    <meta property="og:title" content="NepTune Web Player" />
+    <meta property="og:description" content="Search for music, build a queue and follow synced lyrics in your desktop browser. Requires the NepTune extension." />
+    <meta property="og:type" content="website" />
     <meta name="robots" content="index,follow,max-image-preview:large" />
     <link rel="icon" type="image/svg+xml" href="%BASE_URL%favicon.svg" />
     <!-- DM Sans is the app's typeface (web/docs/apple-music-dom.md, "Font"). -->
@@ -46,7 +49,15 @@
         if (a.motion === false || matchMedia('(prefers-reduced-motion: reduce)').matches) document.getElementById('ot-splash').remove();
       } catch (e) {}
     </script>
-    <div id="root"></div>
+    <noscript><style>#ot-splash { display: none; }</style></noscript>
+    <div id="root">
+      <main style="max-width:38rem;margin:10vh auto;padding:1.5rem;font:1.1rem/1.6 system-ui">
+        <h1>NepTune web player</h1>
+        <p>Search for music, queue tracks and follow synced lyrics. The web player uses JavaScript and the NepTune extension for Chrome, Edge, Brave or Firefox on desktop.</p>
+        <p>Having trouble starting? Read the <a href="../player-guide/">extension setup and troubleshooting guide</a> or see <a href="../#download">NepTune downloads for your device</a>.</p>
+        <noscript>Enable JavaScript to start the player.</noscript>
+      </main>
+    </div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

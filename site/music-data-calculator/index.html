@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Music Streaming Data Calculator | MB per Hour and GB per Month</title>
+<meta name="description" content="How much data does streaming music use? Compare 64 to 320 kbps, enter a custom bitrate and estimate how many hours of music fit in your data plan.">
+<link rel="canonical" href="https://playmorefree.netlify.app/music-data-calculator/">
+<meta property="og:title" content="How much data does streaming music use?">
+<meta property="og:description" content="Compare audio bitrates and find out how much music fits in your monthly data budget.">
+<meta property="og:url" content="https://playmorefree.netlify.app/music-data-calculator/">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://playmorefree.netlify.app/img/share-card-v3.jpg">
+<meta name="theme-color" content="#07070a">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="preload" as="font" href="../assets/outfit.woff2" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../assets/site.css">
+<link rel="stylesheet" href="calculator.css">
+<script src="calculator.js" defer></script>
+<script src="../assets/ads.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="wrap nav-in">
+  <a class="brand" href="../"><img src="../img/opentune-logo.svg" alt="" width="32" height="32">NepTune</a>
+  <a class="btn btn-sm" href="../player/">Open player</a>
+</header>
+<main id="main" class="wrap">
+  <div class="page-head">
+    <h1>Music streaming <em>data calculator</em></h1>
+    <p class="lede">One hour of music uses about 57.6 MB at 128 kbps or 144 MB at 320 kbps. See what that means for your monthly plan.</p>
+  </div>
+  <noscript>Use the comparison table below, or enable JavaScript to enter your own numbers.</noscript>
+  <section id="calculator" aria-label="Estimate streaming data" hidden>
+    <div class="inputs">
+      <label for="rate">Audio bitrate</label>
+      <div class="entry"><input id="rate" type="number" inputmode="decimal" value="160" min="1" max="50000" step="any"><span>kbps</span></div>
+      <div class="presets" aria-label="Common bitrates" role="group">
+        <button type="button">64</button><button type="button">128</button><button type="button">160</button><button type="button">256</button><button type="button">320</button>
+      </div>
+      <label for="minutes">Streaming on mobile data</label>
+      <div class="entry"><input id="minutes" type="number" inputmode="numeric" value="60" min="1" max="1440"><span>minutes / day</span></div>
+      <label for="budget">Monthly data set aside for music</label>
+      <div class="entry"><input id="budget" type="number" inputmode="decimal" value="5" min="0.01" max="10000" step="any"><span>GB</span></div>
+    </div>
+    <div class="results" aria-live="polite" aria-atomic="true">
+      <p id="error" hidden></p>
+      <div id="estimate">
+        <div>Estimated data for 30 days</div>
+        <strong id="monthly"></strong>
+        <div class="meter" aria-hidden="true"><div id="bar"></div></div>
+        <p id="balance"></p>
+        <dl>
+          <div><dt>Per hour</dt><dd id="hourly"></dd></div>
+          <div><dt>Per day</dt><dd id="daily"></dd></div>
+          <div><dt>Listening time in budget</dt><dd id="hours"></dd></div>
+        </dl>
+      </div>
+    </div>
+  </section>
+  <article class="prose">
+    <h2>How much data does music use per hour?</h2>
+    <p>These estimates assume a constant audio bitrate and one hour of listening every day for 30 days. The last column shows the total listening time for 1 GB of mobile data.</p>
+    <table>
+      <thead><tr><th scope="col">Bitrate</th><th scope="col">MB / hour</th><th scope="col">GB / month</th><th scope="col">Hours / GB</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">64 kbps</th><td>28.8</td><td>0.864</td><td>34.72</td></tr>
+        <tr><th scope="row">96 kbps</th><td>43.2</td><td>1.296</td><td>23.15</td></tr>
+        <tr><th scope="row">128 kbps</th><td>57.6</td><td>1.728</td><td>17.36</td></tr>
+        <tr><th scope="row">160 kbps</th><td>72</td><td>2.16</td><td>13.89</td></tr>
+        <tr><th scope="row">256 kbps</th><td>115.2</td><td>3.456</td><td>8.68</td></tr>
+        <tr><th scope="row">320 kbps</th><td>144</td><td>4.32</td><td>6.94</td></tr>
+      </tbody>
+    </table>
+    <h2>Will 2 GB cover my commute?</h2>
+    <p>Two 30-minute rides on 22 workdays add up to 22 hours. At 160 kbps, that uses about 1.58 GB. At 320 kbps, the same commute takes 3.17 GB. With a 2 GB budget, the lower setting leaves about 416 MB for other listening.</p>
+    <p>For a five-day commute, enter 44 minutes per day to spread those 22 hours over the calculator’s 30-day month. Count only time spent streaming over mobile data.</p>
+    <h2>How to calculate audio data usage</h2>
+    <p>Multiply the bitrate in kilobits per second by 3,600 seconds in an hour. Divide by eight to turn bits into bytes, then by 1,000 to get decimal megabytes. The shortcut is <strong>MB per hour = kbps × 0.45</strong>. This calculator uses 1 GB = 1,000 MB.</p>
+    <p>For variable bitrate audio or lossless FLAC, enter an average bitrate from a representative track. Actual mobile use also depends on buffering, artwork, ads, network overhead and cached audio. Video can add considerably more data.</p>
+    <p>To check your estimate, note the app’s mobile data usage before and after a typical 15-minute session. Multiply the difference by four for an hourly estimate. In NepTune, check the <a href="../player-guide/">playback guide</a> for ways to stop the queue from continuing automatically.</p>
+  </article>
+  <div data-placement="rectangle"></div>
+</main>
+<footer class="footer">
+  <div class="wrap"><a href="../">NepTune home</a> · <a href="../player-guide/">Web player guide</a> · <a href="../privacy/">Privacy</a></div>
+</footer>
+</body>
+</html>

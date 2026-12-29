@@ -5,7 +5,7 @@ from html.parser import HTMLParser
 from pathlib import Path
 from urllib.request import Request, urlopen
 
-BASE = 'https://justshivv.github.io/Opentune/'
+BASE = 'https://playmorefree.netlify.app/'
 ROOT = Path(__file__).resolve().parents[1]
 
 class Metadata(HTMLParser):
@@ -61,4 +61,4 @@ if __name__ == '__main__':
         assert kind == 'image/jpeg'
         validate(page.decode(), data)
     else:
-        validate((ROOT / 'site/index.html').read_text(), (ROOT / 'site/img/share-card-v3.jpg').read_bytes())
+        validate((ROOT / 'site/index.html').read_text(encoding='utf-8'), (ROOT / 'site/img/share-card-v3.jpg').read_bytes())

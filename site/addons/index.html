@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Build audio add-ons · NepTune</title>
+<title>Build a NepTune Audio Add-on | API Guide and FLAC Examples</title>
 <meta name="description" content="Build a NepTune audio add-on: a small HTTPS API for catalog search, lossless playback and downloads. Protocol, examples and a working starter.">
 <meta name="robots" content="index,follow,max-image-preview:large">
 <link rel="canonical" href="https://playmorefree.netlify.app/addons/">
@@ -169,6 +169,7 @@ npx wrangler deploy</code></pre></div>
   -show_entries stream=codec_name,sample_rate,bits_per_raw_sample \
   -of json recording.flac</code></pre></div>
   <p>NepTune reads direct FLAC headers and uses the playback decoder's format for the quality display. HLS/DASH renditions must contain supported lossless audio; encrypted audio is unsupported. Browser codec support differs from Android.</p>
+  <p>To estimate the bandwidth your add-on needs, divide a recording’s file size in kilobytes by its duration in seconds and multiply by eight. Use that average bitrate in the <a href="../music-data-calculator/">music data calculator</a> to compare a typical listening session with a 320 kbps stream.</p>
   <div class="note"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12.713 16.713Q13 16.425 13 16v-4q0-.425-.288-.712T12 11t-.712.288T11 12v4q0 .425.288.713T12 17t.713-.288m0-8Q13 8.425 13 8t-.288-.712T12 7t-.712.288T11 8t.288.713T12 9t.713-.288M12 22q-2.075 0-3.9-.788t-3.175-2.137T2.788 15.9T2 12t.788-3.9t2.137-3.175T8.1 2.788T12 2t3.9.788t3.175 2.137T21.213 8.1T22 12t-.788 3.9t-2.137 3.175t-3.175 2.138T12 22"/></svg><p>Source priority is intentional: NepTune checks eligible matching lossless results for the best available quality, and equal quality keeps the listener’s source order. Playback starts right away while the higher-quality lookup runs, then switches over without a gap.</p></div>
 </section>
 

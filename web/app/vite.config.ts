@@ -16,7 +16,18 @@ function devExtensionId(): string {
 
 export default defineConfig({
   base: process.env.OPENTUNE_WEB_BASE || '/Opentune/player/',
-  plugins: [react(), tailwindcss()],
+  plugins: [react(), tailwindcss(), {
+    name: 'player-page-metadata',
+    transformIndexHtml() {
+      const url = process.env.VITE_WEB_PLAYER_URL;
+      if (!url) return [];
+      return [
+        { tag: 'link', attrs: { rel: 'canonical', href: url } },
+        { tag: 'meta', attrs: { property: 'og:url', content: url } },
+        { tag: 'meta', attrs: { property: 'og:image', content: new URL('../img/share-card-v3.jpg', url).href } },
+      ];
+    },
+  }],
   define: {
     DEV_EXTENSION_ID: JSON.stringify(devExtensionId()),
   },
