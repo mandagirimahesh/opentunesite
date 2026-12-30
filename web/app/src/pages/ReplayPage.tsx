@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { PageHeader } from '@/components/PageHeader';
+import { PlayerAd } from '@/components/ads/PlayerAd';
 import { PauseIcon, PlayIcon } from '@/components/icons/Transport';
 import { Artwork } from '@/components/music/Artwork';
 import { playList } from '@/components/music/play';
@@ -280,6 +281,7 @@ export default function ReplayPage() {
             <TopList title="Top Artists" entries={summary.topArtists} render={(entry, i) => <EntryRow key={entry.key} entry={entry} position={i + 1} round />} />
             <TopList title="Top Albums" entries={summary.topAlbums} render={(entry, i) => <EntryRow key={entry.key} entry={entry} position={i + 1} round={false} />} />
           </div>
+          {summary.totalPlays >= 6 && <PlayerAd placement="first" className="mx-(--body-gutter) my-9" />}
           <HourChart byHour={summary.byHour} />
         </>
       )}

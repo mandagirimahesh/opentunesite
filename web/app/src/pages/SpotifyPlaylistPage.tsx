@@ -2,6 +2,7 @@ import { useMutation } from '@tanstack/react-query';
 import { ListPlus } from 'lucide-react';
 import { useState } from 'react';
 import { useNavigate, useParams } from 'react-router';
+import { useListeningSection } from '@/components/ads/ListeningSection';
 import { DetailHeader, detailButton } from '@/components/music/DetailHeader';
 import { playList, shuffleList } from '@/components/music/play';
 import { EmptyState, LoadError, NeedsExtension } from '@/components/music/States';
@@ -29,6 +30,7 @@ export default function SpotifyPlaylistPage() {
   const signedIn = useSpotifySignedIn();
   const info = useSpotifyPlaylistInfo(id);
   const rows = useSpotifyRows(id);
+  const intermission = useListeningSection();
   usePageTint(useArtworkColor(info.data?.imageUrl));
 
   if (extension.state === 'missing') return <NeedsExtension what="your Spotify playlists" />;
@@ -67,7 +69,7 @@ export default function SpotifyPlaylistPage() {
         onShuffle={() => shuffleList(playable, context)}
         extra={<ImportButton title={info.data.name} videoIds={playable.map((t) => t.videoId)} ready={rows.matching === 0} />}
       />
-      <TrackList tracks={rows.rows} variant="playlist" source={context.source} />
+      <TrackList tracks={rows.rows} variant="playlist" source={context.source} intermission={intermission} />
       <footer className={detailFooter}>
         <p>From Spotify. Songs are matched to YouTube Music by title, artist and length.</p>
       </footer>

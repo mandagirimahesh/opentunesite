@@ -29,7 +29,7 @@ export default function NewPage() {
   return (
     <>
       <PageHeader title="New" />
-      <Shelves shelves={explore.data} />
+      <Shelves withTools shelves={explore.data} />
     </>
   );
 }

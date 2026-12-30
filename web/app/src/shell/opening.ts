@@ -30,6 +30,7 @@ export function playOpening(enabled: boolean): void {
 
 function dive(splash: HTMLElement, d: string): void {
   const canvas = document.createElement('canvas');
+  canvas.dataset.opening = '';
   canvas.setAttribute('aria-hidden', 'true');
   canvas.style.cssText = 'position:fixed;inset:0;width:100vw;height:100vh;z-index:2147483647;pointer-events:none;';
   const width = window.innerWidth;
@@ -79,6 +80,7 @@ function dive(splash: HTMLElement, d: string): void {
 /** The dive drawn on the page, where a canvas can't be handed to a worker. */
 function onPage(splash: HTMLElement, d: string, width: number, height: number, ratio: number): void {
   const canvas = document.createElement('canvas');
+  canvas.dataset.opening = '';
   canvas.setAttribute('aria-hidden', 'true');
   canvas.style.cssText = 'position:fixed;inset:0;width:100vw;height:100vh;z-index:2147483647;pointer-events:none;';
   const ctx = canvas.getContext('2d');

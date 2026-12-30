@@ -1,4 +1,5 @@
 import { PageHeader } from '@/components/PageHeader';
+import { CardGridItems } from '@/components/ads/ListeningSection';
 import { SquareLockup } from '@/components/music/Lockups';
 import { EmptyState, LoadError, NeedsExtension, stateStyles } from '@/components/music/States';
 import type { MusicItem } from '@/data/music/types';
@@ -76,11 +77,11 @@ export default function SpotifyPage() {
       <PageHeader title="Spotify" />
       {!items.length && <EmptyState title="No playlists yet" />}
       <ul className={seeAllGrid}>
-        {items.map((item) => (
+        <CardGridItems>{items.map((item) => (
           <li key={item.id}>
             <SquareLockup item={item} />
           </li>
-        ))}
+        ))}</CardGridItems>
       </ul>
     </>
   );

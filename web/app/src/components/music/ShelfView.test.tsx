@@ -6,7 +6,9 @@ import { MemoryRouter } from 'react-router';
 import { afterEach, expect, it } from 'vitest';
 import type { Track } from '@/data/music/types';
 import { usePlayer } from '@/state/player';
-import { TrackShelf } from './ShelfView';
+import { PlayerAds } from '@/components/ads/PlayerAd';
+import { Shelves, TrackShelf } from './ShelfView';
+import type { Shelf } from '@/data/music/types';
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
@@ -47,6 +49,34 @@ function render(radio: boolean) {
 }
 
 const play = (title: string) => document.querySelector<HTMLButtonElement>(`button[aria-label="Play ${title}"]`)!;
+it('keeps the first placement mounted as new shelves arrive and caps the feed at two', () => {
+  const shelves: Shelf[] = Array.from({ length: 18 }, (_, i) => ({
+    title: 'Group ' + i, layout: 'square', strapline: null, seeAll: null,
+    items: Array.from({ length: 3 }, (_, j) => ({
+      id: 'sample' + j, kind: 'album', title: 'Example', subtitle: '', artists: [], album: null,
+      thumbnail: null, durationSec: null, wide: false, explicit: false,
+    })),
+  }));
+  root = createRoot(document.body.appendChild(document.createElement('div')));
+  const client = new QueryClient({ defaultOptions: { queries: { enabled: false } } });
+  const show = (n: number) => act(() => root!.render(
+    <QueryClientProvider client={client}>
+      <MemoryRouter>
+        <PlayerAds value="page"><Shelves withTools shelves={shelves.slice(0, n)} /></PlayerAds>
+      </MemoryRouter>
+    </QueryClientProvider>,
+  ));
+  show(1);
+  expect(document.querySelector('.ot-ad-slot')).toBeNull();
+  show(2);
+  const first = document.querySelector('.ot-ad-slot');
+  expect(first).toBeTruthy();
+  show(18);
+  expect(document.querySelector('.ot-ad-slot')).toBe(first);
+  expect(document.querySelectorAll('.ot-ad-slot')).toHaveLength(2);
+  expect(document.querySelector('.ot-shelf .ot-ad-slot')).toBeNull();
+});
+
 const playing = () => {
   const { queue, index } = usePlayer.getState();
   return { now: queue[index]?.track.videoId, upNext: queue.slice(index + 1).map((e) => e.track.videoId) };

@@ -275,7 +275,7 @@ export default function ArtistPage() {
         />
       )}
 
-      <Shelves shelves={data.shelves} />
+      <Shelves withTools shelves={data.shelves} />
 
       {data.description && (
         <section className="mx-(--body-gutter) mt-3 mb-10" aria-label={`About ${data.name}`}>

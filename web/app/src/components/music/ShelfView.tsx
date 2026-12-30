@@ -1,5 +1,7 @@
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
+import { useListeningSection } from '@/components/ads/ListeningSection';
+import { PlayerAd } from '@/components/ads/PlayerAd';
 import { PrefetchLink } from '@/components/PrefetchLink';
 import { shelfHeader, shelfKinds, shelfList, shelfSection, type ShelfKind } from '@/components/shelf';
 import type { MusicItem, Shelf, Track } from '@/data/music/types';
@@ -160,12 +162,15 @@ export function ShelfView({ shelf, action }: { shelf: Shelf; action?: ReactNode 
 }
 
 /** Shelves in order, each its own section. */
-export function Shelves({ shelves }: { shelves: Shelf[] }) {
-  return (
-    <>
-      {shelves.map((shelf, i) => (
-        <ShelfView key={`${shelf.title}-${i}`} shelf={shelf} />
-      ))}
-    </>
-  );
+export function Shelves({ shelves, withTools = false }: { shelves: Shelf[]; withTools?: boolean }) {
+  const section = useListeningSection('feed');
+  const rows = shelves.map((shelf, i) => <ShelfView key={`${shelf.title}-${i}`} shelf={shelf} />);
+  const first = shelves.slice(0, 3);
+  if (!withTools || !section || first.reduce((n, shelf) => n + shelf.items.length, 0) < 6) return rows;
+  // Keep stable keys when an infinite feed appends more shelves.
+  if (rows.length >= 9) {
+    rows.splice(9, 0, <PlayerAd key="second" placement="second" className="mx-(--body-gutter) my-9" />);
+  }
+  rows.splice(first.length, 0, section);
+  return rows;
 }

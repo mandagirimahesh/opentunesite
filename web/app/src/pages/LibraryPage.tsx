@@ -8,6 +8,7 @@ import { playList, shuffleList } from '@/components/music/play';
 import { CircleLockup, SquareLockup, VideoLockup } from '@/components/music/Lockups';
 import { EmptyState, LoadError, LoadMoreError, NeedsExtension } from '@/components/music/States';
 import { TrackList } from '@/components/music/TrackList';
+import { CardGridItems, useListeningSection } from '@/components/ads/ListeningSection';
 import { isLibrarySection, LIBRARY_SECTIONS } from '@/data/music/library';
 import { useLibrary, useSignedIn, useYouTubeReady } from '@/data/music/queries';
 import { useYtAuth } from '@/extension/useYtAuth';
@@ -31,6 +32,7 @@ function useLoadMore(onVisible: (() => void) | null) {
 
 /** A library section (prompt §5.3): Recently Played, Artists, Albums, Songs, Made for You, All Playlists. */
 export default function LibraryPage() {
+  const intermission = useListeningSection();
   const section = useParams().section ?? '';
   const { missing } = useYouTubeReady();
   const auth = useYtAuth();
@@ -100,7 +102,7 @@ export default function LibraryPage() {
       )}
       {grid.length > 0 && (
         <ul className={seeAllGrid} data-wide={grid.every((i) => i.wide) || undefined}>
-          {grid.map((item, i) => (
+          <CardGridItems filtered={!!needle}>{grid.map((item, i) => (
             <li key={`${item.id}-${i}`}>
               {item.kind === 'artist' ? (
                 <CircleLockup item={item} />
@@ -110,13 +112,14 @@ export default function LibraryPage() {
                 <SquareLockup item={item} />
               )}
             </li>
-          ))}
+          ))}</CardGridItems>
         </ul>
       )}
       {tracks.length > 0 && (
         <div className={seeAllTracks}>
           <TrackList
             tracks={tracks}
+            intermission={!needle && grid.length < 6 && intermission}
             variant="playlist"
             // A song from the history starts its own radio: the songs around it have nothing to do with it.
             // Play and Shuffle above still play the history as a list.

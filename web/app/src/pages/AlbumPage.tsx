@@ -1,4 +1,5 @@
 import { useParams } from 'react-router';
+import { useListeningSection } from '@/components/ads/ListeningSection';
 import { DetailHeader } from '@/components/music/DetailHeader';
 import { playList, queueList, shuffleList } from '@/components/music/play';
 import { Shelves } from '@/components/music/ShelfView';
@@ -16,6 +17,7 @@ export default function AlbumPage() {
   const id = decodeURIComponent(useParams().id ?? '');
   const { missing } = useYouTubeReady();
   const album = useAlbum(id);
+  const intermission = useListeningSection();
   usePageTint(useArtworkColor(album.data?.thumbnail));
   const motion = useAlbumMotion(album.data?.title, album.data?.artists.map((a) => a.name).join(', '));
 
@@ -45,6 +47,7 @@ export default function AlbumPage() {
       />
       <TrackList
         tracks={tracks}
+        intermission={intermission}
         variant="album"
         fallbackArtwork={data.thumbnail}
         fallbackArtists={data.artists}

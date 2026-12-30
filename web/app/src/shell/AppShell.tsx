@@ -1,5 +1,6 @@
 import { Suspense, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { isDesktop, onDesktopCommand } from '@/desktop/desktop';
+import { canShowPlayerAds, PlayerAds } from '@/components/ads/PlayerAd';
 import { PhoneSignInDialog } from '@/desktop/PhoneSignIn';
 import { usePlayer } from '@/state/player';
 import { lazyRecovering } from '@/lib/staleBuild';
@@ -165,6 +166,8 @@ export function AppShell() {
   const bannerDismissed = useUi((s) => s.installBannerDismissed);
   const dismissBanner = useUi((s) => s.dismissInstallBanner);
   const fullScreen = useUi((s) => s.fullScreen);
+  const sidePanel = useUi(s => s.sidePanel);
+  const drawerOpen = useUi(s => s.drawerOpen);
   // The full player stays up after it's asked to close, until it has folded back into the mini player.
   const [playerUp, setPlayerUp] = useState(fullScreen);
   useEffect(() => {
@@ -238,7 +241,12 @@ export function AppShell() {
     );
   }
 
-  return (
+  // Pause covered slots without replacing an impression when the panel closes.
+  const ads = locked || gate || !canShowPlayerAds(pathname, isDesktop) ? 'off'
+    : drawerOpen || (playerUp && !fullScreen) ? 'paused'
+    : fullScreen || sidePanel === 'up-next' ? 'queue'
+    : sidePanel ? 'paused' : 'page';
+  const shell = (
     <div className="grid h-full grid-rows-[minmax(0,1fr)_auto]" inert={locked}>
       {/* The side panel slides in from beyond the right edge; never let it scroll the page. */}
       <div className="relative min-h-0 overflow-hidden">
@@ -283,5 +291,6 @@ export function AppShell() {
       {isDesktop && <PhoneSignInDialog />}
     </div>
   );
+  return <PlayerAds value={ads}>{shell}</PlayerAds>;
 }
 

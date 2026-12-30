@@ -5,7 +5,7 @@
 <h3 align="center">All of YouTube Music. None of the noise.</h3>
 
 <p align="center">
-  NepTune is a free, open-source player built for one thing: the music. No ads. No account. No subscription.
+  NepTune is a free, open-source music player. No account or subscription required.
 </p>
 
 <p align="center">
@@ -28,9 +28,9 @@
 <p align="center">
   <a href="https://github.com/justshivv/Opentune/releases/latest"><b>Download</b></a>
   &nbsp;·&nbsp;
-  <a href="https://justshivv.github.io/Opentune/">Website</a>
+  <a href="https://playmorefree.netlify.app/">Website</a>
   &nbsp;·&nbsp;
-  <a href="https://justshivv.github.io/Opentune/player/">Web player</a>
+  <a href="https://playmorefree.netlify.app/player/">Web player</a>
   &nbsp;·&nbsp;
   <a href="docs/features.md">Features</a>
   &nbsp;·&nbsp;
@@ -93,7 +93,7 @@ Everything else — offline downloads, local files, casting, Android Auto and mo
 | **Android** | The APK from the [latest release](https://github.com/justshivv/Opentune/releases/latest). Android 8.0+; `arm64-v8a` fits most phones, `universal` runs on anything. |
 | **Android TV** | The TV APK from the [releases](https://github.com/justshivv/Opentune/releases), sign in by scanning a code with your phone. [Guide](docs/install.md#android-tv) |
 | **Windows · macOS · Linux** | Desktop builds, attached to the [latest release](https://github.com/justshivv/Opentune/releases/latest). |
-| **Web** | The [web player](https://justshivv.github.io/Opentune/player/), with a small companion extension. [Guide](docs/install.md#web-player-preview) |
+| **Web** | The [web player](https://playmorefree.netlify.app/player/), with a small companion extension. [Guide](docs/install.md#web-player-preview) |
 | **iOS** (early build) | Through SideStore or AltStore, with your own Apple ID. [Steps](docs/install.md#iphone-and-ipad) |
 
 Every release publishes SHA-256 checksums. The app checks for updates daily and lets you know when a new version is ready.
@@ -115,7 +115,9 @@ Requires JDK 17+ and Android SDK platform 37. Signing, CI and the project layout
 
 ## <picture><source media="(prefers-color-scheme: dark)" srcset="docs/icons/shield-dark.svg"><img src="docs/icons/shield-light.svg" width="38" height="38" align="absmiddle" alt=""></picture> Privacy
 
-No ads, no account, no tracking of what you play. Anonymous usage counting sends a random installation ID, the app version and daily play totals, and can be turned off in Settings › About. [What is counted](docs/usage-counts.md) · [Privacy policy](https://justshivv.github.io/Opentune/privacy/)
+The native apps and browser extension are ad-free. The website and web player may show Google AdSense ads. See the [privacy policy](https://playmorefree.netlify.app/privacy/#advertising) for details and privacy choices.
+
+On Android, optional usage counting sends a random installation ID, the app version and daily play totals. Turn it off in Settings › About. [What is counted](docs/usage-counts.md)
 
 <p align="center">
   <img src="docs/wave-loop.webp" alt="" width="100%">

@@ -6,6 +6,7 @@ import { formatDuration } from '@/components/music/links';
 import { useReorder, type Reorder } from '@/components/music/reorder';
 import { toast } from '@/components/Toast';
 import { autoplaySectionStart, upcomingUserQueueIndices, type QueueEntry } from '@/playback/queue/timeline';
+import { PlayerAd } from '@/components/ads/PlayerAd';
 import { CROSSFADE_CHOICES, usePlayer } from '@/state/player';
 import { SLEEP_CHOICES, sleepLabel, useSleepTimer } from '@/state/sleepTimer';
 
@@ -140,7 +141,7 @@ function Section({ items, firstAt, lastAt }: { items: { entry: QueueEntry; at: n
 }
 
 /** Apple's Up Next (report §7), over the three-tier queue: what's next, then AutoPlay's section. */
-export function UpNext() {
+export function UpNext({ allowAds = true, onClose }: { allowAds?: boolean; onClose?: () => void }) {
   const queue = usePlayer((s) => s.queue);
   const index = usePlayer((s) => s.index);
   const autoplay = usePlayer((s) => s.autoplay);
@@ -204,6 +205,11 @@ export function UpNext() {
         >
           {sleeping ? <Moon size={15} /> : <MoreHorizontal size={16} />}
         </button>
+        {onClose && (
+          <button type="button" className={square} aria-label="Close Up Next" onClick={onClose}>
+            <X size={16} />
+          </button>
+        )}
         {anchor && (
           <Menu anchor={anchor} onClose={close} label="Playback options">
             <MenuHeader>Crossfade</MenuHeader>
@@ -251,6 +257,7 @@ export function UpNext() {
               {rows(afterAutoplay)}
             </>
           )}
+          {allowAds && upcoming.length >= 6 && <PlayerAd placement="queue" className="mt-10" />}
         </div>
       )}
     </>

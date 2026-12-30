@@ -1,5 +1,5 @@
 import { useVirtualizer } from '@tanstack/react-virtual';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { PrefetchLink } from '@/components/PrefetchLink';
 import { PauseIcon, PlayIcon } from '@/components/icons/Transport';
 import type { ArtistRef, Track } from '@/data/music/types';
@@ -32,6 +32,8 @@ interface TrackListProps {
    * a row then plays the whole list from that song. Defaults to [tracks].
    */
   queue?: Track[];
+  /** Independent content between sections, never a virtual row or queue entry. */
+  intermission?: ReactNode;
 }
 
 /* Track lists (report §3 album rows, §14 playlist rows). */
@@ -221,7 +223,7 @@ function Header() {
  * hover fill, the number (or artwork) turning into a play button. Long lists
  * are virtualized against the page's scroll container (prompt §3).
  */
-export function TrackList({ tracks, variant, fallbackArtwork, fallbackArtists, onNearEnd, source, queue }: TrackListProps) {
+export function TrackList({ tracks, variant, fallbackArtwork, fallbackArtists, onNearEnd, source, queue, intermission }: TrackListProps) {
   const playRow = (i: number) => {
     // Rows from another catalogue that found no YouTube Music song stay out of the queue.
     if (source) {
@@ -231,66 +233,83 @@ export function TrackList({ tracks, variant, fallbackArtwork, fallbackArtists, o
     const track = tracks[i]!;
     playTrack(track.artists.length || !fallbackArtists ? track : { ...track, artists: fallbackArtists }, fallbackArtwork);
   };
-  const container = useRef<HTMLDivElement>(null);
-  const [scrollElement, setScrollElement] = useState<HTMLElement | null>(null);
-  useEffect(() => setScrollElement(document.getElementById('scrollable-page')), []);
+  const renderRow = (i: number) => (
+    <Row
+      key={`${tracks[i]!.videoId}-${i}`}
+      track={tracks[i]!}
+      variant={variant}
+      position={i + 1}
+      fallbackArtwork={fallbackArtwork}
+      onPlayRow={() => playRow(i)}
+    />
+  );
+
+  // A short list keeps the insert at its end. Longer lists keep at least six songs after it.
+  const insert = tracks.length >= 6 ? intermission : null;
+  const split = insert && tracks.length >= 18 ? 12 : 0;
+  const count = tracks.length - split;
   const virtual = tracks.length >= VIRTUALIZE_FROM;
+  const container = useRef<HTMLDivElement>(null);
+  const [scrollMargin, setScrollMargin] = useState(0);
+  useLayoutEffect(() => {
+    const list = container.current;
+    if (!virtual || !list) return;
+    // The content above the virtual rows can change height after the first paint.
+    const measure = () => {
+      let top = 0;
+      for (let node: HTMLElement | null = list; node && node.id !== 'scrollable-page'; node = node.offsetParent as HTMLElement | null) {
+        top += node.offsetTop;
+      }
+      setScrollMargin(top);
+    };
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(list.closest('.ot-page') ?? list.parentElement!);
+    return () => observer.disconnect();
+  }, [virtual, split]);
 
   const virtualizer = useVirtualizer({
-    count: virtual ? tracks.length : 0,
-    getScrollElement: () => scrollElement,
+    count: virtual ? count : 0,
+    getScrollElement: () => document.getElementById('scrollable-page'),
     estimateSize: () => ROW_HEIGHT[variant],
     overscan: 10,
-    scrollMargin: container.current?.offsetTop ?? 0,
+    scrollMargin,
   });
 
   const items = virtual ? virtualizer.getVirtualItems() : [];
   const last = items[items.length - 1];
   useEffect(() => {
     if (!onNearEnd) return;
-    if (virtual ? last && last.index >= tracks.length - 20 : true) onNearEnd();
-  }, [last?.index, tracks.length, virtual, onNearEnd]);
+    if (!virtual || (last && last.index >= count - 20)) onNearEnd();
+  }, [last?.index, count, virtual, onNearEnd]);
 
-  return (
-    <div className="mx-(--body-gutter) type-callout text-secondary" data-variant={variant} role="table" aria-label="Songs">
-      {variant === 'playlist' && <Header />}
-      <div ref={container}>
-        {virtual ? (
-          <div style={{ height: virtualizer.getTotalSize(), position: 'relative' }}>
-            {items.map((item) => (
-              <div
-                key={item.key}
-                style={{
-                  position: 'absolute',
-                  top: 0,
-                  left: 0,
-                  right: 0,
-                  transform: `translateY(${item.start - virtualizer.options.scrollMargin}px)`,
-                }}
-              >
-                <Row
-                  track={tracks[item.index]!}
-                  variant={variant}
-                  position={item.index + 1}
-                  fallbackArtwork={fallbackArtwork}
-                  onPlayRow={() => playRow(item.index)}
-                />
-              </div>
-            ))}
-          </div>
-        ) : (
-          tracks.map((track, i) => (
-            <Row
-              key={`${track.videoId}-${i}`}
-              track={track}
-              variant={variant}
-              position={i + 1}
-              fallbackArtwork={fallbackArtwork}
-              onPlayRow={() => playRow(i)}
-            />
-          ))
-        )}
-      </div>
+  const remaining = virtual ? (
+    <div ref={container} style={{ height: virtualizer.getTotalSize(), position: 'relative' }}>
+      {items.map(item => (
+        <div
+          key={item.key}
+          className="absolute inset-x-0 top-0"
+          style={{ transform: `translateY(${item.start - scrollMargin}px)` }}
+        >
+          {renderRow(split + item.index)}
+        </div>
+      ))}
     </div>
+  ) : Array.from({ length: count }, (_, i) => renderRow(split + i));
+
+  const table = 'mx-(--body-gutter) type-callout text-secondary';
+  return (
+    <>
+      <div className={table} data-variant={variant} role="table" aria-label="Songs">
+        {variant === 'playlist' && <Header />}
+        {split ? Array.from({ length: split }, (_, i) => renderRow(i)) : remaining}
+      </div>
+      {insert}
+      {split > 0 && (
+        <div className={table} data-variant={variant} role="table" aria-label="Songs continued">
+          {remaining}
+        </div>
+      )}
+    </>
   );
 }

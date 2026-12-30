@@ -48,7 +48,7 @@ export function SidePanel() {
     >
       <div key={shown} className={`flex min-h-0 flex-1 flex-col ${swapped ? 'ot-panel-swap' : ''}`}>
         {shown === 'up-next' ? (
-          remote ? <RemoteUpNext device={remote} /> : <UpNext />
+          remote ? <RemoteUpNext device={remote} /> : <UpNext onClose={useUi.getState().closeSidePanel} />
         ) : shown === 'devices' ? (
           <DevicesPanel />
         ) : (

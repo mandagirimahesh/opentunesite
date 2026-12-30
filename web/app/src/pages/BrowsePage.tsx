@@ -1,5 +1,6 @@
 import { useParams, useSearchParams } from 'react-router';
 import { PageHeader } from '@/components/PageHeader';
+import { CardGridItems, useListeningSection } from '@/components/ads/ListeningSection';
 import { CircleLockup, SquareLockup, VideoLockup } from '@/components/music/Lockups';
 import { Shelves } from '@/components/music/ShelfView';
 import { EmptyState, LoadError, NeedsExtension } from '@/components/music/States';
@@ -10,6 +11,7 @@ import { seeAllGrid, seeAllTracks } from './pageStyles';
 
 /** See All, moods and genres: a grid, a song list, or shelves, whichever the page is. */
 export default function BrowsePage() {
+  const intermission = useListeningSection();
   const browseId = decodeURIComponent(useParams().id ?? '');
   const [params] = useSearchParams();
   const { missing } = useYouTubeReady();
@@ -28,7 +30,7 @@ export default function BrowsePage() {
       {empty && <EmptyState title="Nothing here yet" />}
       {page.grid.length > 0 && (
         <ul className={seeAllGrid} data-wide={page.grid.every((i) => i.wide) || undefined}>
-          {page.grid.map((item, i) => (
+          <CardGridItems>{page.grid.map((item, i) => (
             <li key={`${item.id}-${i}`}>
               {item.kind === 'artist' ? (
                 <CircleLockup item={item} />
@@ -38,15 +40,16 @@ export default function BrowsePage() {
                 <SquareLockup item={item} />
               )}
             </li>
-          ))}
+          ))}</CardGridItems>
         </ul>
       )}
       {page.tracks.length > 0 && (
         <div className={seeAllTracks}>
-          <TrackList tracks={page.tracks} variant="playlist" source={{ title, type: 'other', id: browseId }} />
+          <TrackList tracks={page.tracks} variant="playlist" source={{ title, type: 'other', id: browseId }}
+            intermission={page.grid.length < 6 && intermission} />
         </div>
       )}
-      {!page.grid.length && <Shelves shelves={page.shelves} />}
+      {!page.grid.length && <Shelves withTools={page.tracks.length < 6} shelves={page.shelves} />}
     </>
   );
 }

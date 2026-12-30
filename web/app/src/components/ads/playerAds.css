@@ -1,0 +1,34 @@
+.ot-ad-slot {
+  min-width: 0;
+  text-align: center;
+}
+.ot-ad-slot > div {
+  width: 100%;
+  margin: 6px auto 0;
+}
+.ot-ad-slot:not(:has(ins)) > span { visibility: hidden; }
+.ot-ad-slot:has(ins[data-ad-status='unfilled']) { display: none; }
+
+/* Fit full rows at the five-column desktop breakpoint. */
+@media (min-width: 1260px) and (max-width: 1579px) {
+  ul:not([data-wide]) > .ot-grid-break { grid-row-start: 3; }
+}
+
+/* End the scrolling area above the transport bar when a page contains ads. */
+#scrollable-page:has(.ot-ad-slot) {
+  bottom: calc(var(--player-pill-height) + var(--player-bottom-offset) + 16px);
+}
+#scrollable-page:has(.ot-ad-slot) > [data-shift] { padding-bottom: 40px; }
+@media (min-width: 900px) {
+  #scrollable-page:has(.ot-ad-slot):has(~ [data-panel-open="true"]) {
+    right: var(--side-panel-width);
+  }
+}
+@media (max-width: 483px) {
+  #scrollable-page:has(.ot-ad-slot) {
+    bottom: calc(78px + max(12px, env(safe-area-inset-bottom)));
+  }
+  #scrollable-page:has(.ot-ad-slot):has(~ .ot-mobile-dock .ot-mini) {
+    bottom: calc(150px + max(12px, env(safe-area-inset-bottom)));
+  }
+}

@@ -1,4 +1,7 @@
 import { useRemoteConfig } from '@/config/remote';
+import { ListeningPlanner } from '@/components/music/ListeningPlanner';
+import { PlayerAd } from '@/components/ads/PlayerAd';
+import { isMobileBrowser } from '@/lib/platform';
 import { syncPublished } from '@/addons/client';
 import { Clock, RefreshCw, Sparkles, ListMusic, X } from 'lucide-react';
 import { PrefetchLink } from '@/components/PrefetchLink';
@@ -78,6 +81,17 @@ export default function HomePage() {
       <>
         {heading}{banners}
         <NeedsExtension />
+        {isMobileBrowser() && (
+          <div className="mx-(--body-gutter) my-9 grid gap-8">
+            <div>
+              <ListeningPlanner />
+              <a className="ot-link mt-4 inline-block type-callout-emphasized text-key" href="../music-data-calculator/">
+                Calculate monthly data use
+              </a>
+            </div>
+            <PlayerAd placement="first" />
+          </div>
+        )}
       </>
     );
   }
@@ -115,7 +129,7 @@ export default function HomePage() {
             title: title('From the community'), strapline: null, layout: 'square', seeAll: null,
             items: runtime.playlists.map(p => ({ kind: 'playlist', id: p.browseId, title: p.title, subtitle: 'NepTune picks', artists: [], album: null, thumbnail: p.artwork || null, wide: false, durationSec: null, explicit: false })),
           }} action={<button className="ot-circle-button ot-shelf-close" aria-label="Dismiss featured playlists" onClick={() => dismissPlaylists(featuredIds)}><X size={16} strokeWidth={2.4} /></button>} />;
-          case 'recommendations': return <Fragment key={section.id}>{section.title && <h2 className="mx-5 type-title-2-emphasized">{section.title}</h2>}<Shelves shelves={arranged.shelves} /></Fragment>;
+          case 'recommendations': return <Fragment key={section.id}>{section.title && <h2 className="mx-5 type-title-2-emphasized">{section.title}</h2>}<Shelves withTools shelves={arranged.shelves} /></Fragment>;
           // These shelves are native-only until their web counterparts are implemented.
           case 'speed-dial': case 'spotify-mixes': return null;
         }

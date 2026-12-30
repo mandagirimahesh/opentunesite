@@ -134,7 +134,7 @@ function Results({ query }: { query: string }) {
           </div>
         </section>
       )}
-      <Shelves shelves={shelves} />
+      <Shelves withTools shelves={shelves} />
     </>
   );
 }

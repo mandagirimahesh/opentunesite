@@ -454,7 +454,7 @@ export function FullScreenPlayer({ closing = false, onClosed }: { closing?: bool
             aria-label="Up Next"
             data-morph-fade
           >
-            {remote ? <RemoteUpNext device={remote} /> : <UpNext />}
+            {remote ? <RemoteUpNext device={remote} /> : <UpNext allowAds={!video} />}
           </section>
         )}
         {showDevices && (

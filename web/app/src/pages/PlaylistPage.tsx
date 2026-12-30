@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useParams } from 'react-router';
+import { useListeningSection } from '@/components/ads/ListeningSection';
 import { DetailHeader } from '@/components/music/DetailHeader';
 import { FindInList, findInList } from '@/components/music/FindInList';
 import { playList, queueList, shuffleList } from '@/components/music/play';
@@ -16,6 +17,7 @@ export default function PlaylistPage() {
   const id = decodeURIComponent(useParams().id ?? '');
   const { missing } = useYouTubeReady();
   const playlist = usePlaylist(id);
+  const intermission = useListeningSection();
   const header = playlist.data?.pages[0]?.header ?? null;
   usePageTint(useArtworkColor(header?.thumbnail));
 
@@ -65,6 +67,7 @@ export default function PlaylistPage() {
       )}
       <TrackList
         tracks={shown}
+        intermission={!searching && intermission}
         queue={tracks}
         variant="playlist"
         onNearEnd={searching ? undefined : onNearEnd}
