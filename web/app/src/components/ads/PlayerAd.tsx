@@ -41,13 +41,20 @@ function loadAdSense() {
   });
 }
 
-function requestAd(host: HTMLElement, placement: Placement, rectangle: boolean) {
+function requestAd(host: HTMLElement, placement: Placement, compact: boolean) {
+  // Resolve the size once, when this slot becomes visible. Keep shallow
+  // screens and the outer breaks in song lists compact.
+  if (!compact && window.innerWidth < 768 && window.innerHeight >= 600 && placement !== 'queue') {
+    placement = 'rectangle';
+  }
+  const rectangle = placement === 'rectangle' || placement === 'queue';
   const device = window.innerWidth >= 1100 && (rectangle || host.clientWidth >= 728)
     ? 'desktop' : window.innerWidth >= 768 ? 'tablet' : 'mobile';
   const ad = document.createElement('ins');
   ad.className = 'adsbygoogle';
   ad.dataset.adClient = client;
   ad.dataset.adSlot = units[placement][device];
+  if (rectangle) host.style.maxWidth = '336px';
   // Expand to the available column, never to the viewport or across the sidebar.
   ad.style.cssText = 'display:block;width:100%;height:' + (rectangle ? '250px' : device === 'mobile' ? '100px' : '90px');
   host.append(ad);
@@ -58,7 +65,7 @@ function requestAd(host: HTMLElement, placement: Placement, rectangle: boolean) 
 
 /** Only insert an ins when it is ready to be requested. Other slots must
  * not pick up a hidden or offscreen node when they push to the shared queue. */
-export function PlayerAd({ placement, className = '' }: { placement: Placement; className?: string }) {
+export function PlayerAd({ placement, className = '', compact = false }: { placement: Placement; className?: string; compact?: boolean }) {
   const surface = useContext(PlayerAds);
   const active = surface === (placement === 'queue' ? 'queue' : 'page');
   const rectangle = placement === 'rectangle' || placement === 'queue';
@@ -90,7 +97,7 @@ export function PlayerAd({ placement, className = '' }: { placement: Placement; 
       try {
         await loadAdSense();
         if (!ready()) return;
-        requestAd(node, placement, rectangle);
+        requestAd(node, placement, compact);
         stop();
       } catch {
         if (!cancelled) setFailed(true);
@@ -118,11 +125,11 @@ export function PlayerAd({ placement, className = '' }: { placement: Placement; 
     resize.observe(node);
     document.addEventListener('visibilitychange', check);
     return stop;
-  }, [active, placement, rectangle, failed]);
+  }, [active, placement, compact, failed]);
 
   if (surface === 'off' || failed) return null;
   return (
-    <aside className={'ot-ad-slot ' + className} aria-label="Advertisements" data-placement={placement}>
+    <aside className={'ot-ad-slot ' + className} aria-label="Advertisements" data-placement={placement} data-compact={compact || undefined}>
       <span className="type-callout text-secondary">Advertisements</span>
       <div ref={host} style={{ minHeight: rectangle ? 250 : undefined, maxWidth: rectangle ? 336 : 970 }} />
     </aside>

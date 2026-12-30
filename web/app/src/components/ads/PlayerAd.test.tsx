@@ -132,8 +132,21 @@ it('waits for visibility, width and setup, loads once, cancels stale slots and n
   expect(intersections.size).toBe(0);
   expect(resizes.size).toBe(0);
 
+  vi.stubGlobal('innerWidth', 390);
+  vi.stubGlobal('innerHeight', 844);
+  width.mockReturnValue(336);
+  act(() => root.render(
+    <PlayerAds value="page">
+      <PlayerAd placement="first" />
+      <PlayerAd placement="second" compact />
+    </PlayerAds>,
+  ));
+  await act(async () => visible());
+  expect(slots()).toEqual(['6923066061', '9970378723']);
+  expect(Array.from(document.querySelectorAll('ins'), el => el.style.height)).toEqual(['250px', '100px']);
+
   push.mockImplementation(() => { throw new Error('Blocked'); });
-  act(() => root.render(<PlayerAds value="page"><PlayerAd placement="rectangle" /></PlayerAds>));
+  act(() => root.render(<PlayerAds value="page"><PlayerAd key="blocked" placement="rectangle" /></PlayerAds>));
   await act(async () => visible());
   expect(document.querySelector('.ot-ad-slot')).toBeNull();
 });

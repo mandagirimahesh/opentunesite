@@ -110,7 +110,7 @@ article code { font-size: 0.88em; background: var(--bg-3); padding: 2px 6px; bor
 <nav class="toc" aria-label="Guide contents"><p>On this page</p><a href="#start">Start building</a><a href="#contract">API contract</a><a href="#quality">Audio quality</a><a href="#delivery">Delivery &amp; errors</a><a href="#test">Test</a><a href="#share">Share &amp; get listed</a></nav>
 <article>
 
-<section id="start" class="reveal">
+<section id="start" class="reveal google-anno-skip">
   <h2>A small API. No extension runtime.</h2>
   <p>NepTune uses a small HTTP add-on contract, described on this page. Listeners add your service root or <code>manifest.json</code> URL: in the Android app under Settings → Add-ons → Audio add-ons, and in the web player under Settings → Audio sources. No executable package is installed.</p>
   <p>The starter is a Cloudflare Worker with a small configurable catalog, CORS support and tests. It starts with an empty catalog; add your own audio URLs and their measured metadata before deploying.</p>
@@ -122,7 +122,7 @@ npx wrangler deploy</code></pre></div>
 
 <div data-placement="first"></div>
 
-<section id="contract" class="reveal">
+<section id="contract" class="reveal google-anno-skip">
   <h2>The three endpoints</h2>
 
   <h3>Describe your service</h3>
@@ -163,7 +163,7 @@ npx wrangler deploy</code></pre></div>
 
 <div data-placement="rectangle"></div>
 
-<section id="quality" class="reveal">
+<section id="quality" class="reveal google-anno-skip">
   <h2>Describe the audio you actually serve.</h2>
   <p>Lossless describes the encoding, not a promise about the original master. Do not relabel AAC or MP3 as FLAC, upsample to claim higher resolution, or advertise 24-bit/192 kHz for every track.</p>
   <div class="code"><button class="copy" type="button">Copy</button><pre><code>ffprobe -v error -select_streams a:0 \

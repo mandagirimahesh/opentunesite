@@ -10,6 +10,9 @@
 @media (max-width: 767px) {
   .ot-ad-slot > div { min-height: 100px; }
 }
+@media (max-width: 767px) and (min-height: 600px) {
+  .ot-ad-slot:not([data-compact]) > div:empty { min-height: 250px; }
+}
 .ot-ad-slot:not(:has(ins)) > span { visibility: hidden; }
 .ot-ad-slot:has(ins[data-ad-status='unfilled']) { display: none; }
 

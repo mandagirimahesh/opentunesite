@@ -6,9 +6,9 @@ import { PlayerAd, PlayerAds } from './PlayerAd';
 export function useListeningSection() {
   if (useContext(PlayerAds) === 'off') return null;
   return [
-    <PlayerAd key="first" placement="first" className="mx-(--body-gutter) my-9" />,
+    <PlayerAd key="first" placement="first" compact className="mx-(--body-gutter) my-9" />,
     <PlayerAd key="second" placement="second" className="mx-(--body-gutter) my-9" />,
-    <PlayerAd key="third" placement="first" className="mx-(--body-gutter) my-9" />,
+    <PlayerAd key="third" placement="first" compact className="mx-(--body-gutter) my-9" />,
   ];
 }
 

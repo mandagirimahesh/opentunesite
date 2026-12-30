@@ -15,7 +15,10 @@
     const device = matchMedia('(min-width: 1100px)').matches ? 'desktop'
       : matchMedia('(min-width: 768px)').matches ? 'tablet' : 'mobile';
     const placement = container.dataset.placement;
-    const unit = placement === 'sidebar' && device !== 'desktop' ? units.rectangle : units[placement];
+    const mobileRectangle = device === 'mobile' && window.innerHeight >= 600 &&
+      units[placement].format === 'horizontal';
+    const unit = mobileRectangle || (placement === 'sidebar' && device !== 'desktop')
+      ? units.rectangle : units[placement];
     const ad = document.createElement('ins');
     ad.className = 'adsbygoogle';
     ad.style.display = 'block';
