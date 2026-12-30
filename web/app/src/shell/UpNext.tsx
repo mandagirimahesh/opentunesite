@@ -165,6 +165,8 @@ export function UpNext({ allowAds = true, onClose }: { allowAds?: boolean; onClo
   const firstAt = upcoming[0]?.at ?? -1;
   const lastAt = upcoming[upcoming.length - 1]?.at ?? -1;
   const rows = (items: typeof upcoming) => <Section items={items} firstAt={firstAt} lastAt={lastAt} />;
+  // Keep the placement outside both drag targets. Prefer their natural boundary.
+  const queueAd = allowAds && upcoming.length >= 6 && <PlayerAd key="queue" placement="queue" className="my-10" />;
 
   return (
     <>
@@ -248,6 +250,7 @@ export function UpNext({ allowAds = true, onClose }: { allowAds?: boolean; onClo
       ) : (
         <div className="min-h-0 flex-1 overflow-y-auto px-2 pb-[120px]">
           {rows(beforeAutoplay)}
+          {beforeAutoplay.length >= 6 && queueAd}
           {afterAutoplay.length > 0 && (
             <>
               <h4 className="mx-2.5 mt-[18px] mb-0.5 flex items-center gap-1.5 type-callout-emphasized">
@@ -257,7 +260,7 @@ export function UpNext({ allowAds = true, onClose }: { allowAds?: boolean; onClo
               {rows(afterAutoplay)}
             </>
           )}
-          {allowAds && upcoming.length >= 6 && <PlayerAd placement="queue" className="mt-10" />}
+          {beforeAutoplay.length < 6 && queueAd}
         </div>
       )}
     </>

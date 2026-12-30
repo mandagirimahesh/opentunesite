@@ -7,6 +7,8 @@ import { CategoryTiles } from '@/components/music/CategoryTiles';
 import { hrefFor } from '@/components/music/links';
 import { playTrack } from '@/components/music/play';
 import { SearchField } from '@/components/music/SearchField';
+import { isMobileBrowser } from '@/lib/platform';
+import { MobileGuide } from './MobileListening';
 import { Shelves } from '@/components/music/ShelfView';
 import { EmptyState, LoadError, NeedsExtension } from '@/components/music/States';
 import { useCategories, useSearch, useYouTubeReady } from '@/data/music/queries';
@@ -159,6 +161,7 @@ export default function SearchPage() {
   const { missing } = useYouTubeReady();
   const [params, setParams] = useSearchParams();
   const query = params.get('q') ?? '';
+  if (missing && isMobileBrowser()) return <MobileGuide topic="search" />;
 
   return (
     <>

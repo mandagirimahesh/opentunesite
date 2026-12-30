@@ -31,18 +31,34 @@ function setup() {
   root = createRoot(page);
   const onNearEnd = vi.fn();
   usePlayer.setState({ queue: [], index: -1, shuffle: false });
-  const render = (length: number, offset = 0, enabled = true) => act(() => root.render(
+  const render = (length: number, offset = 0, enabled = true, multiple = false) => act(() => root.render(
     <TrackList
       tracks={tracks.slice(offset, offset + length)}
       variant="album"
       queue={tracks}
       source={{ type: 'other', title: 'Test' }}
       onNearEnd={onNearEnd}
-      intermission={enabled && <aside id="break" />}
+      intermission={enabled && (multiple ? [1, 2, 3].map(i => <aside key={i} />) : <aside id="break" />)}
     />,
   ));
   return { page, onNearEnd, render };
 }
+
+it('keeps three ad breaks outside the song tables and preserves playback across all boundaries', () => {
+  const { render, page } = setup();
+  render(37, 0, true, true);
+  expect(page.querySelectorAll('aside')).toHaveLength(1);
+  render(38, 0, true, true);
+  expect(page.querySelectorAll('aside')).toHaveLength(2);
+  render(120, 0, true, true);
+  expect(page.querySelectorAll('aside')).toHaveLength(3);
+  expect(page.querySelector('[role="table"] aside')).toBeNull();
+  for (const n of [12, 13, 32, 33, 56, 57]) {
+    act(() => play(n).click());
+    expect(usePlayer.getState().index).toBe(n - 1);
+    expect(usePlayer.getState().queue).toHaveLength(120);
+  }
+});
 
 it('keeps a single insert outside both song tables and preserves numbering and queue indexes', () => {
   const { render } = setup();

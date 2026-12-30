@@ -1,7 +1,7 @@
 import { ChevronLeft, ChevronRight } from 'lucide-react';
-import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
-import { useListeningSection } from '@/components/ads/ListeningSection';
-import { PlayerAd } from '@/components/ads/PlayerAd';
+import { useCallback, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
+import { PlannerPlacement } from '@/components/ads/ListeningSection';
+import { PlayerAd, PlayerAds } from '@/components/ads/PlayerAd';
 import { PrefetchLink } from '@/components/PrefetchLink';
 import { shelfHeader, shelfKinds, shelfList, shelfSection, type ShelfKind } from '@/components/shelf';
 import type { MusicItem, Shelf, Track } from '@/data/music/types';
@@ -163,14 +163,22 @@ export function ShelfView({ shelf, action }: { shelf: Shelf; action?: ReactNode 
 
 /** Shelves in order, each its own section. */
 export function Shelves({ shelves, withTools = false }: { shelves: Shelf[]; withTools?: boolean }) {
-  const section = useListeningSection('feed');
+  const enabled = useContext(PlayerAds) !== 'off' && withTools;
   const rows = shelves.map((shelf, i) => <ShelfView key={`${shelf.title}-${i}`} shelf={shelf} />);
-  const first = shelves.slice(0, 3);
-  if (!withTools || !section || first.reduce((n, shelf) => n + shelf.items.length, 0) < 6) return rows;
-  // Keep stable keys when an infinite feed appends more shelves.
-  if (rows.length >= 9) {
-    rows.splice(9, 0, <PlayerAd key="second" placement="second" className="mx-(--body-gutter) my-9" />);
+  if (!enabled) return rows;
+  // Count populated shelves and cards, so sparse feeds get more breathing room.
+  let cards = 0, groups = 0, placed = 0;
+  for (let i = 0; i < shelves.length && placed < 5; i++) {
+    const count = shelves[i]!.items.length;
+    if (!count) continue;
+    cards += count;
+    groups++;
+    if (placed === 0 ? cards < 6 || (groups < 2 && shelves.length > 1) : groups < 4 || cards < 12) continue;
+    rows.splice(i + 1 + placed, 0, placed === 1
+      ? <div key="planner" className="mx-(--body-gutter) mt-9"><PlannerPlacement /></div>
+      : <PlayerAd key={'placement-' + placed} placement={placed === 0 || placed === 3 ? 'first' : 'second'} className="mx-(--body-gutter) mt-9" />);
+    placed++;
+    cards = groups = 0;
   }
-  rows.splice(first.length, 0, section);
   return rows;
 }

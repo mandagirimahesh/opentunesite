@@ -30,7 +30,7 @@
 .layout .toc a { padding: 7px 12px; border-radius: 10px; text-decoration: none; color: var(--ink-3); font-size: 0.95rem; border: 0; }
 .layout .toc a:hover { color: var(--ink); background: var(--bg-2); }
 .layout .toc a[aria-current="true"] { color: var(--ink); background: var(--bg-3); }
-article { max-width: 74ch; }
+article { min-width: 0; max-width: 74ch; }
 article section ~ section, article .ad-ready { margin-top: clamp(48px, 7vw, 88px); }
 article h2 { font-size: var(--step-3); margin-bottom: 18px; }
 article h3 { margin: 32px 0 12px; }
@@ -66,8 +66,7 @@ article code { font-size: 0.88em; background: var(--bg-3); padding: 2px 6px; bor
 .cta-band h3 { margin: 0 0 6px; }
 .cta-band p { margin: 0; }
 @media (max-width: 900px) {
-  .addon-hero { grid-template-columns: 1fr; }
-  .layout { grid-template-columns: 1fr; }
+  .addon-hero, .layout { grid-template-columns: minmax(0, 1fr); }
   .layout .toc { position: sticky; top: 58px; z-index: 5; display: flex; overflow-x: auto; gap: 4px; padding: 10px 0; margin-inline: calc(-1 * var(--gutter)); padding-inline: var(--gutter); background: color-mix(in oklab, var(--bg) 90%, transparent); backdrop-filter: blur(12px); scrollbar-width: none; }
   .layout .toc p { display: none; }
   .layout .toc a { white-space: nowrap; }
@@ -120,6 +119,8 @@ node --test worker.test.mjs
 npx wrangler deploy</code></pre></div>
   <p>Configure <code>CATALOG</code> in <code>wrangler.toml</code>. Keep signed audio URLs short-lived and generate them at stream resolution if your service needs that. The example catalog suits a small collection; use a database for a larger service.</p>
 </section>
+
+<div data-placement="first"></div>
 
 <section id="contract" class="reveal">
   <h2>The three endpoints</h2>
@@ -186,6 +187,8 @@ npx wrangler deploy</code></pre></div>
     <div class="rule"><strong>Secrets</strong><p>Configured URL paths and query parameters are stored on the listener's device, so they can't hold credentials meant to stay secret. NepTune sends no Google session or app cookies to add-ons.</p></div>
   </div>
 </section>
+
+<div data-placement="second"></div>
 
 <section id="test" class="reveal">
   <h2>Test it before you share it.</h2>

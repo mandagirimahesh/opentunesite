@@ -188,7 +188,7 @@ export function AppShell() {
   }, []);
 
   let banner = null;
-  if (mobile) {
+  if (mobile && pathname !== '/home') {
     banner = (
       <Banner
         title="NepTune is better in the app."
@@ -200,7 +200,7 @@ export function AppShell() {
         }
       />
     );
-  } else if (extension.state === 'missing' && !bannerDismissed && !locked) {
+  } else if (!mobile && extension.state === 'missing' && !bannerDismissed && !locked) {
     banner = (
       <Banner
         title="Play YouTube Music with the NepTune extension."

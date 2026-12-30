@@ -21,9 +21,15 @@
     ad.style.display = 'block';
     ad.dataset.adClient = client;
     ad.dataset.adSlot = unit[device];
-    // Shape hints apply on desktop. Leave smaller display units responsive.
-    ad.dataset.adFormat = device === 'desktop' || unit.format === 'autorelaxed' ? unit.format : 'auto';
-    if (unit.format !== 'autorelaxed') ad.dataset.fullWidthResponsive = 'true';
+    // Size display units to the column. Multiplex determines its own height.
+    if (unit.format === 'autorelaxed') {
+      ad.dataset.adFormat = unit.format;
+    } else {
+      const banner = unit.format === 'horizontal';
+      ad.style.width = '100%';
+      ad.style.maxWidth = banner ? '970px' : '336px';
+      ad.style.height = banner ? (device === 'mobile' ? '100px' : '90px') : '250px';
+    }
 
     const label = document.createElement('span');
     label.textContent = 'Advertisements';
@@ -45,7 +51,7 @@
     // Pick one unit when it approaches the viewport. Never refresh on resize.
     const observer = new IntersectionObserver(entries => {
       for (const entry of entries) {
-        if (!entry.isIntersecting || entry.target.clientWidth === 0) continue;
+        if (!entry.isIntersecting || entry.target.clientWidth < 250) continue;
         observer.unobserve(entry.target);
         request(entry.target);
       }

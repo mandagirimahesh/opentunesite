@@ -1,5 +1,5 @@
 import { useVirtualizer } from '@tanstack/react-virtual';
-import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
+import { Children, Fragment, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { PrefetchLink } from '@/components/PrefetchLink';
 import { PauseIcon, PlayIcon } from '@/components/icons/Transport';
 import type { ArtistRef, Track } from '@/data/music/types';
@@ -244,9 +244,12 @@ export function TrackList({ tracks, variant, fallbackArtwork, fallbackArtists, o
     />
   );
 
-  // A short list keeps the insert at its end. Longer lists keep at least six songs after it.
-  const insert = tracks.length >= 6 ? intermission : null;
-  const split = insert && tracks.length >= 18 ? 12 : 0;
+  // Each break stays mounted outside the virtualized tail. At most 56 fixed
+  // rows, even for a library of thousands. Leave room after each break.
+  const breaks = [12, 32, 56];
+  const inserts = tracks.length >= 6 ? Children.toArray(intermission) : [];
+  const stops = breaks.filter((at, i) => i < inserts.length && tracks.length >= at + 6);
+  const split = stops.at(-1) ?? 0;
   const count = tracks.length - split;
   const virtual = tracks.length >= VIRTUALIZE_FROM;
   const container = useRef<HTMLDivElement>(null);
@@ -300,16 +303,18 @@ export function TrackList({ tracks, variant, fallbackArtwork, fallbackArtists, o
   const table = 'mx-(--body-gutter) type-callout text-secondary';
   return (
     <>
-      <div className={table} data-variant={variant} role="table" aria-label="Songs">
-        {variant === 'playlist' && <Header />}
-        {split ? Array.from({ length: split }, (_, i) => renderRow(i)) : remaining}
-      </div>
-      {insert}
-      {split > 0 && (
-        <div className={table} data-variant={variant} role="table" aria-label="Songs continued">
-          {remaining}
-        </div>
-      )}
+      {[0, ...stops].map((start, i) => {
+        const end = stops[i];
+        return (
+          <Fragment key={start}>
+            <div className={table} data-variant={variant} role="table" aria-label={start ? 'Songs continued' : 'Songs'}>
+              {!start && variant === 'playlist' && <Header />}
+              {end ? Array.from({ length: end - start }, (_, j) => renderRow(start + j)) : remaining}
+            </div>
+            {(end || !start) ? inserts[i] : null}
+          </Fragment>
+        );
+      })}
     </>
   );
 }

@@ -49,8 +49,8 @@ function render(radio: boolean) {
 }
 
 const play = (title: string) => document.querySelector<HTMLButtonElement>(`button[aria-label="Play ${title}"]`)!;
-it('keeps the first placement mounted as new shelves arrive and caps the feed at two', () => {
-  const shelves: Shelf[] = Array.from({ length: 18 }, (_, i) => ({
+it('keeps placements mounted as shelves arrive and spaces them by content', () => {
+  const shelves: Shelf[] = Array.from({ length: 30 }, (_, i) => ({
     title: 'Group ' + i, layout: 'square', strapline: null, seeAll: null,
     items: Array.from({ length: 3 }, (_, j) => ({
       id: 'sample' + j, kind: 'album', title: 'Example', subtitle: '', artists: [], album: null,
@@ -71,9 +71,13 @@ it('keeps the first placement mounted as new shelves arrive and caps the feed at
   show(2);
   const first = document.querySelector('.ot-ad-slot');
   expect(first).toBeTruthy();
-  show(18);
-  expect(document.querySelector('.ot-ad-slot')).toBe(first);
+  show(5);
+  expect(document.querySelectorAll('.ot-ad-slot')).toHaveLength(1);
+  show(6);
   expect(document.querySelectorAll('.ot-ad-slot')).toHaveLength(2);
+  show(30);
+  expect(document.querySelector('.ot-ad-slot')).toBe(first);
+  expect(document.querySelectorAll('.ot-ad-slot')).toHaveLength(5);
   expect(document.querySelector('.ot-shelf .ot-ad-slot')).toBeNull();
 });
 

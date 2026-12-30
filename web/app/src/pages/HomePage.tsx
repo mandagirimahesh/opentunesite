@@ -1,6 +1,5 @@
 import { useRemoteConfig } from '@/config/remote';
-import { ListeningPlanner } from '@/components/music/ListeningPlanner';
-import { PlayerAd } from '@/components/ads/PlayerAd';
+import { MobileListening } from './MobileListening';
 import { isMobileBrowser } from '@/lib/platform';
 import { syncPublished } from '@/addons/client';
 import { Clock, RefreshCw, Sparkles, ListMusic, X } from 'lucide-react';
@@ -77,21 +76,11 @@ export default function HomePage() {
   ));
   const featuredIds = runtime.playlists.map(p => p.id);
   if (missing) {
+    if (isMobileBrowser()) return <>{banners}<MobileListening /></>;
     return (
       <>
         {heading}{banners}
         <NeedsExtension />
-        {isMobileBrowser() && (
-          <div className="mx-(--body-gutter) my-9 grid gap-8">
-            <div>
-              <ListeningPlanner />
-              <a className="ot-link mt-4 inline-block type-callout-emphasized text-key" href="../music-data-calculator/">
-                Calculate monthly data use
-              </a>
-            </div>
-            <PlayerAd placement="first" />
-          </div>
-        )}
       </>
     );
   }

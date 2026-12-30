@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { useEffect, useRef, useState } from 'react';
 import { PrefetchLink } from '@/components/PrefetchLink';
+import { CardGridItems } from '@/components/ads/ListeningSection';
 import { browseQuery, useYouTubeReady } from '@/data/music/queries';
 import type { Category, CategoryGroup } from '@/data/music/types';
 import { sizedArtwork } from '@/lib/artwork';
@@ -59,6 +60,8 @@ function CategoryTile({ category }: { category: Category }) {
  * with the cover each one's page leads with.
  */
 export function CategoryTiles({ groups }: { groups: CategoryGroup[] }) {
+  // Only the largest group gets placements, even if there are many genres.
+  const largest = groups.reduce((best, group) => group.categories.length > (best?.categories.length ?? 0) ? group : best, groups[0]);
   return (
     <>
       {groups.map((group) => (
@@ -66,9 +69,9 @@ export function CategoryTiles({ groups }: { groups: CategoryGroup[] }) {
           <h2 className="mx-(--body-gutter) type-title-2-emphasized">{group.title}</h2>
           {/* 4 columns at ≥1000px, gap 20px (report §6); 3, then 2, below. */}
           <ul className="mx-(--body-gutter) mt-3 mb-8 grid grid-cols-4 gap-5 max-lg:grid-cols-3 max-[607px]:grid-cols-2 max-[607px]:gap-2.5">
-            {group.categories.map((category) => (
+            <CardGridItems filtered={group !== largest}>{group.categories.map((category) => (
               <CategoryTile key={`${category.title}-${category.link.params}`} category={category} />
-            ))}
+            ))}</CardGridItems>
           </ul>
         </section>
       ))}

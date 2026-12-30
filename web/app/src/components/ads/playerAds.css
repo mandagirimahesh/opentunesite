@@ -4,15 +4,18 @@
 }
 .ot-ad-slot > div {
   width: 100%;
+  min-height: 90px;
   margin: 6px auto 0;
+}
+@media (max-width: 767px) {
+  .ot-ad-slot > div { min-height: 100px; }
 }
 .ot-ad-slot:not(:has(ins)) > span { visibility: hidden; }
 .ot-ad-slot:has(ins[data-ad-status='unfilled']) { display: none; }
 
-/* Fit full rows at the five-column desktop breakpoint. */
-@media (min-width: 1260px) and (max-width: 1579px) {
-  ul:not([data-wide]) > .ot-grid-break { grid-row-start: 3; }
-}
+/* An empty full-width grid item would still introduce two row gaps. */
+.ot-grid-break:not(:has(.ot-ad-slot, section)),
+.ot-grid-break:has(ins[data-ad-status='unfilled']):not(:has(section)) { display: none; }
 
 /* End the scrolling area above the transport bar when a page contains ads. */
 #scrollable-page:has(.ot-ad-slot) {

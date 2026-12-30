@@ -272,6 +272,7 @@ export default function ReplayPage() {
             </p>
           )}
 
+          {summary.totalPlays >= 6 && <PlayerAd placement="first" className="mx-(--body-gutter) mt-9" />}
           <TopList
             title="Top Songs"
             entries={summary.topSongs}
@@ -281,7 +282,7 @@ export default function ReplayPage() {
             <TopList title="Top Artists" entries={summary.topArtists} render={(entry, i) => <EntryRow key={entry.key} entry={entry} position={i + 1} round />} />
             <TopList title="Top Albums" entries={summary.topAlbums} render={(entry, i) => <EntryRow key={entry.key} entry={entry} position={i + 1} round={false} />} />
           </div>
-          {summary.totalPlays >= 6 && <PlayerAd placement="first" className="mx-(--body-gutter) my-9" />}
+          {summary.topSongs.length >= 8 && <PlayerAd placement="second" className="mx-(--body-gutter) mt-9" />}
           <HourChart byHour={summary.byHour} />
         </>
       )}

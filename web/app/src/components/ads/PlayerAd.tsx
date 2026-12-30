@@ -1,4 +1,5 @@
 import { createContext, useContext, useEffect, useRef, useState } from 'react';
+import { create } from 'zustand';
 import './playerAds.css';
 
 // The display units used by site/assets/ads.js. No track, account or search
@@ -22,6 +23,8 @@ export function canShowPlayerAds(path: string, desktop: boolean) {
 }
 
 let loader: Promise<void> | undefined;
+// When the shared script is blocked, release space even for offscreen slots.
+const useLoaderFailed = create<boolean>(() => false);
 function loadAdSense() {
   // Share one request across routes, including a blocked or failed script.
   return loader ??= new Promise<void>((resolve, reject) => {
@@ -30,7 +33,10 @@ function loadAdSense() {
     script.crossOrigin = 'anonymous';
     script.src = 'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=' + client;
     script.onload = () => resolve();
-    script.onerror = () => reject(new Error('AdSense unavailable'));
+    script.onerror = () => {
+      useLoaderFailed.setState(true);
+      reject(new Error('AdSense unavailable'));
+    };
     document.head.append(script);
   });
 }
@@ -43,7 +49,7 @@ function requestAd(host: HTMLElement, placement: Placement, rectangle: boolean) 
   ad.dataset.adClient = client;
   ad.dataset.adSlot = units[placement][device];
   // Expand to the available column, never to the viewport or across the sidebar.
-  ad.style.cssText = 'display:block;width:100%;height:' + (rectangle ? '250px' : '90px');
+  ad.style.cssText = 'display:block;width:100%;height:' + (rectangle ? '250px' : device === 'mobile' ? '100px' : '90px');
   host.append(ad);
   const api = window as Window & { adsbygoogle?: { push(options: object): void } };
   api.adsbygoogle ??= [];
@@ -57,7 +63,8 @@ export function PlayerAd({ placement, className = '' }: { placement: Placement; 
   const active = surface === (placement === 'queue' ? 'queue' : 'page');
   const rectangle = placement === 'rectangle' || placement === 'queue';
   const host = useRef<HTMLDivElement>(null);
-  const [failed, setFailed] = useState(false);
+  const [slotFailed, setFailed] = useState(false);
+  const failed = useLoaderFailed() || slotFailed;
   useEffect(() => {
     const node = host.current;
     if (!active || !node || node.childElementCount || failed) return;
@@ -94,6 +101,9 @@ export function PlayerAd({ placement, className = '' }: { placement: Placement; 
     const intersection = new IntersectionObserver(entries => {
       visible = entries.at(-1)?.isIntersecting ?? false;
       void check();
+    }, {
+      root: node.closest('#scrollable-page'),
+      rootMargin: placement === 'queue' ? '0px' : '180px 0px',
     });
     const resize = new ResizeObserver(check);
     const overlays = new MutationObserver(check);
@@ -114,7 +124,7 @@ export function PlayerAd({ placement, className = '' }: { placement: Placement; 
   return (
     <aside className={'ot-ad-slot ' + className} aria-label="Advertisements" data-placement={placement}>
       <span className="type-callout text-secondary">Advertisements</span>
-      <div ref={host} style={{ minHeight: rectangle ? 250 : 90, maxWidth: rectangle ? 336 : 970 }} />
+      <div ref={host} style={{ minHeight: rectangle ? 250 : undefined, maxWidth: rectangle ? 336 : 970 }} />
     </aside>
   );
 }
