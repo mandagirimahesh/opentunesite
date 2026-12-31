@@ -37,3 +37,7 @@
 .studio footer {border-top:1px solid var(--line)}
 .studio footer button {margin-left:auto;overflow-wrap:anywhere}
 @media(max-width:480px){.studio header{font-size:.85rem}.studio header img{width:24px}.studio .line{gap:8px}.studio button{font-size:.95rem}}
+.studio[data-theme="Ocean"] { --coral:#80cfff; --coral-text:#9adfff; background:#061624 }
+.studio[data-theme="Mint"] { --coral:#6adfb5; --coral-text:#9bffda; background:#071f1c }
+.studio #history button {overflow-wrap:anywhere;margin:4px}
+.studio .selected-tool {outline:2px solid var(--coral);outline-offset:3px}

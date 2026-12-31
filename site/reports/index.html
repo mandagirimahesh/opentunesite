@@ -1,12 +1,19 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="robots" content="noindex">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <title>Website counts | PlayMoreFree</title>
 <link rel="stylesheet" href="/assets/site.css"><link rel="stylesheet" href="/tools/tools.css">
-<script defer src="report.js"></script></head>
+<script defer src="report.js"></script><script defer src="live.js"></script></head>
 <body class="studio"><main><div class="eyebrow">PlayMoreFree · Reports</div>
 <h1>Website counts<span>.</span></h1>
+<h2>Live activity · 14 days UTC</h2>
+<div class="line"><label>Report key <input type="password" autocomplete="off" id="key"></label><button id="refresh">Load activity</button></div>
+<div id="daily" role="status"></div>
+<h2>Revenue by ad unit</h2>
+<p>Import a CSV with one currency and four columns in order. Use YYYY-MM-DD, unit name, impressions, earnings. Use decimal points and leave out currency symbols and thousands separators.</p>
+<label>Revenue CSV <input id="revenue" type="file" accept=".csv"></label><div id="earnings"></div>
+<h2>Local event log</h2>
 <p>Choose a text or JSON Lines export from your Netlify metrics function. The file stays on this device. Each count represents one opted-in action per page load, not a unique visitor. Import a single reporting period without overlapping logs.</p>
 <div class="deck"><label>Function log <input type="file" id="log" accept=".txt,.log,.jsonl,.ndjson"></label>
 <p role="status" id="status">Waiting for a file</p>

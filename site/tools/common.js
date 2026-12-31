@@ -37,6 +37,32 @@ if (choice) {
 }
 document.querySelector('#share')?.addEventListener('click',share);
 if (!choice) record('view');
+if (consent() && document.querySelector('[data-placement]')) {
+  const device=innerWidth<768?'mobile':'desktop';
+  const slots=[...document.querySelectorAll('[data-placement]')];
+  const observer=new IntersectionObserver(entries=>{
+    for(const {target,intersectionRatio} of entries) {
+      if(intersectionRatio>=.5 && !document.hidden && target.querySelector('ins[data-ad-status="filled"]')){
+        record('seen-'+slots.indexOf(target)+'-'+target.dataset.placement+'-'+device);
+        observer.unobserve(target);
+      }
+    }
+  },{threshold:.5});
+  for(const slot of slots){
+    const changes=new MutationObserver(()=>{
+      if(slot.querySelector('ins[data-ad-status="filled"]')) {
+        changes.disconnect();
+        observer.observe(slot);
+      }
+    });
+    changes.observe(slot,{attributes:true,attributeFilter:['data-ad-status'],subtree:true,childList:true});
+    observer.observe(slot);
+  }
+  if(window.PerformanceObserver?.supportedEntryTypes.includes('layout-shift'))
+    new PerformanceObserver(list=>{
+      if(list.getEntries().some(e=>!e.hadRecentInput && e.value>.1)) record('shift-'+device);
+    }).observe({type:'layout-shift',buffered:true});
+}
 document.addEventListener('click', e => {
   const link = e.target.closest('a[href]');
   if (link?.matches('[data-latest-apk]')) record('download');

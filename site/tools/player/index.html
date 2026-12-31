@@ -32,6 +32,12 @@
 <button id="clear" disabled>Clear queue</button></div>
 <output id="status" role="status"></output>
 <ol id="queue"></ol>
+<div class="line"><button id="up">Move up</button><button id="down">Move down</button><button id="star">Favorite</button><button id="mark">Bookmark</button></div>
+<p id="history"></p>
+<div class="line"><label>Theme <select id="theme"><option>Coral</option><option>Ocean</option><option>Mint</option></select></label>
+<label><input type="checkbox" id="remember"> Keep this queue on this device</label></div>
+<small>Stores audio, edits, favorites, recent plays and position in this browser. Uncheck to erase the saved queue. Only use on a private device.</small>
+<output id="storage"></output>
 </div>
 <details open id="eq"><summary>Equalizer &amp; visualizer</summary>
 <div class="grid">
@@ -50,11 +56,23 @@
 <label>Start (seconds)<input type="number" id="start" value="0" min="0" step="any"></label>
 <label>End (seconds)<input type="number" id="end" min="0" step="any"></label>
 <label>Channels<select id="channels"><option value="2">Stereo</option><option value="1">Mono</option></select></label>
-<label>Format<select id="format"><option value="wav">WAV</option><option value="aiff">AIFF</option><option value="au">AU</option></select></label>
+<label>Format<select id="format"><option value="wav">WAV</option><option value="aiff">AIFF</option><option value="au">AU</option><option value="mp3">MP3</option><option value="flac">FLAC</option><option value="aac">AAC</option><option value="ogg">Ogg Vorbis</option></select></label>
 <label>Sample rate<select id="hz"><option>44100</option><option>48000</option><option>22050</option></select></label>
 <label>Title<input type="text" maxlength="100" id="name"></label><label>Artist<input type="text" maxlength="100" id="artist"></label>
 </div>
-<p>Title and artist are included in WAV exports only.</p>
+<p>Title and artist are supported in WAV, MP3, Ogg and FLAC. Advanced exports load a 32 MB local encoder on demand. AAC exports use ADTS.</p>
+<div class="line"><button id="ring">Set 30 s ringtone</button><button id="tempo">Estimate BPM</button><output id="bpm"></output></div>
+<details id="effects"><summary>Merge, clean up &amp; retag</summary>
+<p>Use WAV, MP3, FLAC, AAC or Ogg for effects. Merge uses whole files in queue order. Advanced jobs are limited to 50 MB total and three minutes of audio.</p>
+<div class="grid">
+<label>Speed factor<input type="number" id="speed" min="0.5" max="2" step=".05" value="1"></label>
+<label>Pitch in semitones<input type="number" id="shift" min="-12" max="12" value="0"></label>
+<label>Gain in dB with limiter<input type="number" id="boost" min="-12" max="12" value="0"></label>
+<label>MP3 cover (JPEG or PNG)<input type="file" id="cover" accept="image/jpeg,image/png"></label>
+</div>
+<div class="line"><label><input type="checkbox" id="merge"> Merge queue</label><label><input type="checkbox" id="silence"> Trim quiet edges</label><label><input type="checkbox" id="retag"> Retag entire MP3 without re-encoding (ignores edits)</label></div>
+<p>Powered by <a href="https://github.com/ffmpegwasm/ffmpeg.wasm">FFmpeg.wasm</a> · <a href="https://github.com/FFmpeg/FFmpeg">FFmpeg source</a></p>
+</details>
 <div class="line"><button id="preview" disabled>Preview range</button><label><input type="checkbox" id="loop"> Loop range</label>
 <button class="hot" id="export" disabled>Save WAV</button></div> <output id="exportStatus" role="status"></output>
 </details>
@@ -63,7 +81,7 @@
 <textarea id="lines" aria-label="Timed lyrics" rows="6" placeholder="[00:03.50] First line"></textarea>
 <div class="line"><input id="lrc" type="file" accept=".lrc,.txt" aria-label="Open lyrics"><button id="stamp">Stamp line</button><button id="save">Save LRC</button></div>
 </details>
-<p>Save playlist creates an M3U8 list of filenames. Keep it with your tracks for use in compatible players. Your queue and edits last until you clear them or leave. Save your work first. After the first online visit you can reopen this page offline in supported browsers.</p>
+<p>Save playlist creates an M3U8 list of filenames. Keep it with your tracks for use in compatible players. Unless you enable device storage, save your work before leaving. Basic playback works offline after the first visit. Advanced exports need an internet connection to load the encoder.</p>
 <a href="/guides/local-audio/">Read the audio editing guide →</a>
 </main>
 <footer><a href="/player/">NepTune web player</a><a href="/privacy/">Privacy</a><button id="share">Share page</button></footer>

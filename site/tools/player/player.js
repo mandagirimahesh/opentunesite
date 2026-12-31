@@ -1,4 +1,6 @@
 import { wave } from './wave.js';
+import { encode, estimateTempo } from './advanced.js';
+import { library } from './library.js';
 import { record } from '../common.js';
 
 const $ = id => document.getElementById(id);
@@ -94,8 +96,9 @@ function select(i, play = false) {
   $('start').value = item?.start ?? '0';
   $('lines').value = item?.lyrics ?? '';
   parseLyrics();
-  for (const [n,button] of Array.from($('queue').querySelectorAll('button')).entries())
-    button.setAttribute('aria-current', String(n === i));
+  $('bpm').textContent = '';
+  $('cover').value = '';
+  renderQueue();
   if (!item) { audio.removeAttribute('src'); audio.load(); return; }
   audio.src = url = URL.createObjectURL(item.file);
   mix();
@@ -111,16 +114,42 @@ audio.onloadedmetadata = () => {
 function add(files) {
   const valid = Array.from(files).filter(f => f.type.startsWith('audio/') || /\.(wav|mp3|ogg|m4a|aac|flac|opus)$/i.test(f.name));
   if (!valid.length) { $('status').textContent = 'Choose a supported audio file.'; return; }
-  for (const file of valid) {
-    const i = queue.push({file,lyrics:queue.length ? '' : $('lines').value})-1;
+  for (const file of valid) queue.push({file,lyrics:queue.length ? '' : $('lines').value});
+  if (index < 0) select(0);
+  else renderQueue();
+}
+function renderQueue() {
+  $('queue').replaceChildren();
+  for (const [i,{file,favorite}] of queue.entries()) {
     const li = document.createElement('li'), button = document.createElement('button');
-    button.textContent = (i+1)+'  ·  '+file.name;
+    button.textContent = (favorite?'★ ':'')+(i+1)+'  ·  '+file.name;
+    button.setAttribute('aria-current',String(i===index));
+    li.draggable = true;
+    li.ondragstart = e => e.dataTransfer.setData('application/x-queue-index',String(i));
+    li.ondrop = e => {
+      const from = e.dataTransfer.getData('application/x-queue-index');
+      if (!from) return;
+      e.preventDefault(); e.stopPropagation(); move(Number(from),i);
+    };
     button.onclick = () => select(i,true);
     li.append(button);
     $('queue').append(li);
   }
-  if (index < 0) select(0);
+  $('prev').disabled = $('up').disabled = index<=0;
+  $('next').disabled = $('down').disabled = index>=queue.length-1;
+  $('star').disabled = $('mark').disabled = index<0;
+  $('star').textContent = queue[index]?.favorite ? 'Unfavorite' : 'Favorite';
 }
+function move(from,to) {
+  if (!queue[from] || !queue[to]) return;
+  const current = queue[index];
+  queue.splice(to,0,queue.splice(from,1)[0]);
+  index = queue.indexOf(current);
+  renderQueue();
+}
+$('up').onclick = ()=>move(index,index-1);
+$('down').onclick = ()=>move(index,index+1);
+$('star').onclick = ()=>{ queue[index].favorite = !queue[index].favorite; renderQueue(); };
 $('add').onclick = () => $('files').click();
 $('files').onchange = e => { add(e.target.files); e.target.value = ''; };
 $('drop').ondragover = e => e.preventDefault();
@@ -160,7 +189,7 @@ $('sleep').onchange = () => {
 };
 $('clear').onclick = () => {
   clearTimeout(timer); $('sleep').value = '0';
-  select(-1); queue.length = 0; $('queue').replaceChildren();
+  select(-1); queue.length = 0; renderQueue();
 };
 function save(blob,filename) {
   const a = document.createElement('a');
@@ -180,6 +209,40 @@ $('export').onclick = async () => {
   $('export').disabled = true;
   try {
     const rate = Number($('hz').value), format = $('format').value;
+    const speed = Number($('speed').value), pitch = Number($('shift').value), boost = Number($('boost').value);
+    const trim = $('silence').checked, copy = $('retag').checked, merge = $('merge').checked;
+    const cover = $('cover').files[0];
+    if (['speed','shift','boost'].some(id=>!$(id).value || !$(id).checkValidity())) throw Error('Check effect values.');
+    if (copy || merge || trim || speed!==1 || pitch || boost || !['wav','aiff','au'].includes(format)) {
+      if (['aiff','au'].includes(format)) throw Error('Choose WAV or a compressed format for effects.');
+      if (copy && (format!=='mp3' || !/\.mp3$/i.test(file.name))) throw Error('Choose an MP3 input and MP3 output to retag.');
+      if (cover && (cover.size>2000000 || !['image/jpeg','image/png'].includes(cover.type))) throw Error('Use a JPEG or PNG below 2 MB.');
+      const files = merge && !copy ? queue.map(item=>item.file) : [file];
+      if (files.length>12 || files.reduce((n,f)=>n+f.size,0)>50000000) throw Error('Choose up to 12 tracks under 50 MB total.');
+      const start = $('start').valueAsNumber, end = $('end').valueAsNumber;
+      if (!merge && !copy && !(start>=0 && end>start && end<=audio.duration+.01)) throw Error('Check the range.');
+      let duration = 0;
+      for (const f of files) {
+        const probe = new Audio();
+        const src = URL.createObjectURL(f);
+        try {
+          duration += await new Promise((resolve,reject)=>{
+            probe.onloadedmetadata = ()=>resolve(probe.duration);
+            probe.onerror = ()=>reject(Error('Unsupported file.'));
+            probe.src = src;
+          });
+        } finally { URL.revokeObjectURL(src); }
+      }
+      if (!(duration<=180)) throw Error('Use up to three minutes of source audio.');
+      if (token!==generation) return;
+      const result = await encode({files,format,cover,hz:rate,channels:Number($('channels').value),
+        speed,pitch,boost,trim,copy,merge,start,end,title:$('name').value,artist:$('artist').value});
+      if (token!==generation) return;
+      save(result,'clip.'+format);
+      output.textContent = 'Export ready';
+      record('convert');
+      return;
+    }
     const buffer = await new OfflineAudioContext(2,1,rate).decodeAudioData(await file.arrayBuffer());
     if (token !== generation) return;
     if (buffer.numberOfChannels > 2) throw Error('Choose mono or stereo audio.');
@@ -232,3 +295,28 @@ $('stamp').onclick = () => {
   parseLyrics();
 };
 $('save').onclick = () => save(new Blob([lines.value],{type:'text/plain'}),'lyrics.lrc');
+$('ring').onclick = ()=>{
+  $('start').value = audio.currentTime;
+  $('end').value = Math.min(audio.duration,audio.currentTime+30);
+  $('format').value = 'mp3'; $('format').onchange();
+  $('retag').checked = $('merge').checked = false;
+};
+$('tempo').onclick = async ()=>{
+  const file = queue[index]?.file, token = generation;
+  if (!file || file.size>50000000 || audio.duration>900) { $('bpm').textContent='Select a short track first.'; return; }
+  try {
+    const buffer = await new OfflineAudioContext(1,1,16000).decodeAudioData(await file.arrayBuffer());
+    const bpm = estimateTempo(buffer);
+    if (token===generation) $('bpm').textContent = bpm ? '≈ '+bpm+' BPM' : 'No steady pulse detected';
+  } catch { $('bpm').textContent='Cannot analyze audio.'; }
+};
+library(queue,audio,()=>index,select,renderQueue);
+const tool = new URLSearchParams(location.search).get('tool');
+if (['ring','tempo','merge','silence','boost','shift'].includes(tool)) {
+  $('trim').open=true;
+  $('effects').open=!['ring','tempo'].includes(tool);
+  if (tool==='merge' || tool==='silence') $(tool).checked=true;
+  if (tool==='boost') $('boost').value='3';
+  if (tool==='shift') $('shift').value='2';
+  $(tool).classList.add('selected-tool');
+}

@@ -5,6 +5,10 @@ import {readFile} from 'node:fs/promises';
 import {extname,resolve,sep} from 'node:path';
 import assert from 'node:assert/strict';
 import metrics from '../netlify/functions/metrics.mjs';
+import report from '../netlify/functions/report.mjs';
+delete process.env.METRICS_REDIS_URL;
+delete process.env.METRICS_REDIS_TOKEN;
+delete process.env.REPORT_KEY;
 const {chromium} = createRequire(import.meta.url)('playwright');
 const site = resolve('site');
 const types = {'.html':'text/html; charset=utf-8','.css':'text/css','.js':'text/javascript','.svg':'image/svg+xml','.woff2':'font/woff2','.webmanifest':'application/manifest+json'};
@@ -14,13 +18,30 @@ const server = createServer(async(req,res) => {
   try {
     if (!file.startsWith(site+sep)) throw Error();
     const data = await readFile(file);
-    res.writeHead(200,{'Content-Type':types[extname(file)]||'application/octet-stream'}).end(data);
+    res.writeHead(200,{'Content-Type':extname(file)==='.wasm'?'application/wasm':types[extname(file)]||'application/octet-stream'}).end(data);
   } catch {res.writeHead(404).end();}
 });
 const request = (data,headers={})=>metrics(new Request('https://playmorefree.netlify.app/.netlify/functions/metrics',
   {method:'POST',headers:{origin:'https://playmorefree.netlify.app',...headers},body:JSON.stringify(data)}));
 const payload = {page:'/tools/',event:'view'};
 assert.equal((await request(payload)).status,204);
+assert.equal((await report(new Request('http://localhost/'))).status,503);
+const originalFetch=globalThis.fetch;
+process.env.METRICS_REDIS_URL='https://fixture.invalid';
+process.env.METRICS_REDIS_TOKEN='fixture';
+process.env.REPORT_KEY='x'.repeat(32);
+const reportRequest=key=>report(new Request('http://localhost/',{method:'POST',headers:{authorization:'Bearer '+key}}));
+assert.equal((await reportRequest('bad')).status,403);
+globalThis.fetch=async(_,opts)=>{
+  const [cmd]=JSON.parse(opts.body);
+  if(cmd[0]==='HGETALL') return Response.json([{result:['/tools/|view','3']}]);
+  assert.equal(cmd[2],'/tools/|seen-0-rectangle-mobile');
+  return Response.json([{result:1}]);
+};
+assert.equal((await request({...payload,event:'seen-0-rectangle-mobile'})).status,204);
+assert.equal((await (await reportRequest(process.env.REPORT_KEY)).json())[0].count,3);
+globalThis.fetch=originalFetch;
+delete process.env.METRICS_REDIS_URL;
 assert.equal((await request({...payload,page:'/private'})).status,400);
 assert.equal((await request(payload,{dnt:'1'})).status,403);
 assert.equal((await request(payload,{origin:'https://example.org'})).status,403);
@@ -40,7 +61,7 @@ try {
   p.on('pageerror',e=>errors.push(e.message));
   const paths = [...(await readFile(site+'/sitemap.xml','utf8')).matchAll(/<loc>https:\/\/playmorefree.netlify.app(.*?)<\/loc>/g)]
     .map(m=>m[1]).filter(path=>/^\/(tools|guides)\//.test(path));
-  assert.equal(paths.length,15);
+  assert.equal(paths.length,45);
   for (const width of [320,390,768,1024,1440]) {
     await p.setViewportSize({width,height:844});
     for (const path of ['/',...paths]) {
@@ -60,7 +81,13 @@ try {
     }
     console.log('layout',width);
   }
+  await p.goto(origin+'/tools/es/merge/');
+  await p.locator('a[href*="tool=merge"]').click();
+  await p.waitForSelector('#merge.selected-tool');
+  assert(await p.isChecked('#merge'));
   await p.goto(origin+'/reports/');
+  await p.setInputFiles('#revenue',{name:'ads.csv',mimeType:'text/csv',buffer:Buffer.from('2026-01-01,Rectangle,500,2.50')});
+  await p.getByText(/RPM 5.00/).waitFor();
   await p.setInputFiles('#log',{name:'events.log',mimeType:'text/plain',buffer:Buffer.from([
     'INFO {"metric":"view","page":"/"}',
     '{"metric":"share","page":"/tools/"}',
@@ -95,6 +122,9 @@ try {
   input.writeUInt32LE(16,16);input.writeUInt16LE(1,20);input.writeUInt16LE(1,22);
   input.writeUInt32LE(44100,24);input.writeUInt32LE(88200,28);input.writeUInt16LE(2,32);
   input.writeUInt16LE(16,34);input.write('data',36);input.writeUInt32LE(input.length-44,40);
+  // Synthetic pulses at 120 BPM, with silence at both ends.
+  for(let i=4410;i<44100*5;i+=22050)
+    for(let j=0;j<2205;j++) input.writeInt16LE(j%40<20?15000:-15000,44+(i+j)*2);
   const fixture = {name:'silent.wav',mimeType:'audio/wav',buffer:input};
   await p.setInputFiles('#files',[fixture,{...fixture,name:'second.wav'}]);
   await p.waitForFunction(()=>!document.querySelector('#export').disabled);
@@ -114,6 +144,8 @@ try {
   const [lyrics] = await Promise.all([p.waitForEvent('download'),p.click('#save')]);
   assert.match(await readFile(await lyrics.path(),'utf8'),/Hello/);
   await p.click('#trim summary');
+  await p.click('#tempo');
+  await p.getByText('≈ 120 BPM').waitFor();
   await p.fill('#start','3'); await p.fill('#end','1'); await p.click('#export');
   await p.getByText('Choose a valid range',{exact:false}).waitFor();
   await p.fill('#start','0'); await p.selectOption('#channels','1');
@@ -133,11 +165,53 @@ try {
     assert.equal(bytes.length,96000+length);
     assert.equal(bytes.readUInt32BE(format==='au'?16:22),48000);
   }
+  let mp3;
+  for (const [format,magic] of [['mp3','ID3'],['flac','fLaC'],['ogg','OggS'],['aac','']]) {
+    await p.selectOption('#format',format);
+    const [file] = await Promise.all([p.waitForEvent('download',{timeout:18000}),p.click('#export')]);
+    const bytes = await readFile(await file.path());
+    if(format==='mp3') mp3=bytes;
+    assert(bytes.length>100);
+    if (magic) assert.equal(bytes.toString('ascii',0,magic.length),magic);
+    else assert.equal(bytes[0],255);
+  }
   await p.click('#next'); await p.click('#prev');
   assert.equal(await p.inputValue('#end'),'1');
   assert.match(await p.inputValue('#lines'),/Hello/);
+  await p.click('#effects summary');
+  await p.check('#merge');
+  await p.fill('#boost','3');
+  await p.fill('#shift','2');
+  await p.selectOption('#format','wav');
+  const [mix] = await Promise.all([p.waitForEvent('download',{timeout:18000}),p.click('#export')]);
+  assert((await readFile(await mix.path())).length>800000);
+  await p.uncheck('#merge'); await p.check('#silence');
+  await p.fill('#shift','0'); await p.fill('#boost','0');
+  const [cut]=await Promise.all([p.waitForEvent('download',{timeout:18000}),p.click('#export')]);
+  const cutSize=(await readFile(await cut.path())).length;
+  assert(cutSize>40000 && cutSize<96000, String(cutSize));
+  await p.click('#star');
+  await p.click('#down');
+  await p.check('#remember');
+  await p.getByText('Saved locally',{exact:true}).waitFor();
+  await p.reload();
+  await p.waitForFunction(()=>document.querySelectorAll('#queue button').length===2);
+  assert.match(await p.innerText('#queue li:last-child'),/★/);
+  await p.uncheck('#remember');
+  await p.getByText('Saved queue erased').waitFor();
   await p.click('#clear');
   assert.equal(await p.locator('#queue button').count(),0);
+  await p.setInputFiles('#files',{name:'clip.mp3',mimeType:'audio/mpeg',buffer:mp3});
+  await p.click('#trim summary');
+  await p.click('#effects summary');
+  await p.selectOption('#format','mp3');
+  await p.check('#retag');
+  await p.setInputFiles('#cover',resolve(site,'icon-192.png'));
+  await p.fill('#name','Test tag');
+  const [tagged]=await Promise.all([p.waitForEvent('download',{timeout:18000}),p.click('#export')]);
+  const tags=await readFile(await tagged.path());
+  assert(tags.includes('APIC') && tags.includes('TIT2'));
+  await p.click('#clear');
   await context.setOffline(true);
   await p.reload();
   await p.setInputFiles('#files',fixture);
