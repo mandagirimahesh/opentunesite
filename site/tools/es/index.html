@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Herramientas de música | PlayMoreFree</title>
+<meta name="description" content="Escucha archivos, recorta audio o prepara una lista.">
+<link rel="canonical" href="https://playmorefree.netlify.app/tools/es/">
+<link rel="alternate" hreflang="en" href="https://playmorefree.netlify.app/tools/">
+<link rel="alternate" hreflang="hi" href="https://playmorefree.netlify.app/tools/hi/">
+<link rel="alternate" hreflang="es" href="https://playmorefree.netlify.app/tools/es/">
+<link rel="alternate" hreflang="pt-br" href="https://playmorefree.netlify.app/tools/pt-br/">
+<link rel="alternate" hreflang="id" href="https://playmorefree.netlify.app/tools/id/">
+<meta property="og:title" content="Herramientas de música">
+<meta property="og:description" content="Escucha archivos, recorta audio o prepara una lista.">
+<meta property="og:url" content="https://playmorefree.netlify.app/tools/es/">
+<meta property="og:image" content="https://playmorefree.netlify.app/img/share-card-v3.jpg">
+<link rel="icon" href="/favicon.svg">
+<link rel="stylesheet" href="/assets/site.css">
+<link rel="stylesheet" href="/tools/tools.css">
+<script type="module" src="/tools/common.js"></script>
+<script type="module" src="/tools/calculators.js"></script>
+<script defer src="/assets/ads.js"></script>
+</head>
+<body class="studio">
+<header class="google-anno-skip"><a href="/"><img width="32" height="32" src="/img/opentune-logo.svg" alt="">PlayMoreFree</a><a href="/tools/es/">Herramientas de música</a><a href="/player/">NepTune</a></header>
+<main>
+<div class="eyebrow">PlayMoreFree</div>
+<h1>Herramientas de música<span>.</span></h1>
+<p>Escucha archivos, recorta audio o prepara una lista.</p>
+<nav class="line google-anno-skip"><a lang="en" href="/tools/">English</a> · <a lang="hi" href="/tools/hi/">हिन्दी</a> · <a lang="es" href="/tools/es/">Español</a> · <a lang="pt-br" href="/tools/pt-br/">Português</a> · <a lang="id" href="/tools/id/">Indonesia</a></nav>
+<div class="grid google-anno-skip">
+<a class="tile" href="/tools/player/"><strong>Reproductor local ↗</strong><small>Ecualizador, visualizador, letras y exportación WAV.</small></a>
+<a class="tile" href="#calculator"><strong>Calculadoras de música ↗</strong><small>Estima el tamaño de los MP3, la duración y el tempo.</small></a>
+<a class="tile" href="/music-data-calculator/"><strong>Datos móviles ↗</strong><small>Compara el consumo mensual según la tasa de bits.</small></a>
+<a class="tile" href="/guides/"><strong>Guías de audio ↗</strong><small>Consejos para móviles y ordenadores.</small></a>
+</div>
+<h2>Reproduce un archivo</h2><p>Pulsa Add audio y elige un archivo en tu dispositivo. Usa los controles para escuchar. Los archivos se quedan en el navegador.</p>
+<h2 id="calculator">Calculadoras de música</h2><p>Introduce la duración media por canción. Verás horas, minutos, segundos y espacio estimado. Pulsa al menos dos veces para medir el tempo.</p>
+<div class="deck google-anno-skip">
+<form class="grid">
+<label>Canciones<input id="count" type="number" required value="30" min="1" max="100000"></label>
+<label>Minutos por canción<input id="minutes" type="number" required value="3" min="0" max="999"></label>
+<label>Segundos<input id="seconds" type="number" required value="30" min="0" max="59"></label>
+<label>Tasa de bits (kbps)<input id="bitrate" type="number" required value="192" min="1" max="10000"></label>
+</form>
+<strong><output id="total" aria-live="polite"></output></strong>
+<div class="line" style="margin-top:20px"><button class="hot" id="tap">Marca el ritmo</button><output id="tempo">— BPM</output></div>
+</div>
+<div data-placement="rectangle"></div>
+<a href="/tools/player/">Reproductor local →</a>
+</main>
+<footer class="google-anno-skip"><a href="/guides/">Guías de audio</a><a href="/privacy/">Privacidad</a><button id="share">Compartir</button></footer>
+</body></html>

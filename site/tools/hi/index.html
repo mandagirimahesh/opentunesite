@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>संगीत के साधन | PlayMoreFree</title>
+<meta name="description" content="गाने सुनें, ऑडियो काटें या प्लेलिस्ट की अवधि पता करें।">
+<link rel="canonical" href="https://playmorefree.netlify.app/tools/hi/">
+<link rel="alternate" hreflang="en" href="https://playmorefree.netlify.app/tools/">
+<link rel="alternate" hreflang="hi" href="https://playmorefree.netlify.app/tools/hi/">
+<link rel="alternate" hreflang="es" href="https://playmorefree.netlify.app/tools/es/">
+<link rel="alternate" hreflang="pt-br" href="https://playmorefree.netlify.app/tools/pt-br/">
+<link rel="alternate" hreflang="id" href="https://playmorefree.netlify.app/tools/id/">
+<meta property="og:title" content="संगीत के साधन">
+<meta property="og:description" content="गाने सुनें, ऑडियो काटें या प्लेलिस्ट की अवधि पता करें।">
+<meta property="og:url" content="https://playmorefree.netlify.app/tools/hi/">
+<meta property="og:image" content="https://playmorefree.netlify.app/img/share-card-v3.jpg">
+<link rel="icon" href="/favicon.svg">
+<link rel="stylesheet" href="/assets/site.css">
+<link rel="stylesheet" href="/tools/tools.css">
+<script type="module" src="/tools/common.js"></script>
+<script type="module" src="/tools/calculators.js"></script>
+<script defer src="/assets/ads.js"></script>
+</head>
+<body class="studio">
+<header class="google-anno-skip"><a href="/"><img width="32" height="32" src="/img/opentune-logo.svg" alt="">PlayMoreFree</a><a href="/tools/hi/">संगीत के साधन</a><a href="/player/">NepTune</a></header>
+<main>
+<div class="eyebrow">PlayMoreFree</div>
+<h1>संगीत के साधन<span>.</span></h1>
+<p>गाने सुनें, ऑडियो काटें या प्लेलिस्ट की अवधि पता करें।</p>
+<nav class="line google-anno-skip"><a lang="en" href="/tools/">English</a> · <a lang="hi" href="/tools/hi/">हिन्दी</a> · <a lang="es" href="/tools/es/">Español</a> · <a lang="pt-br" href="/tools/pt-br/">Português</a> · <a lang="id" href="/tools/id/">Indonesia</a></nav>
+<div class="grid google-anno-skip">
+<a class="tile" href="/tools/player/"><strong>लोकल म्यूज़िक प्लेयर ↗</strong><small>इक्वलाइज़र, विज़ुअलाइज़र, गीत के बोल और WAV फ़ाइल।</small></a>
+<a class="tile" href="#calculator"><strong>संगीत कैलकुलेटर ↗</strong><small>MP3 का आकार, प्लेलिस्ट की अवधि और ताल का अनुमान लगाएँ।</small></a>
+<a class="tile" href="/music-data-calculator/"><strong>इंटरनेट डेटा ↗</strong><small>अलग-अलग बिटरेट पर महीने का डेटा खर्च देखें।</small></a>
+<a class="tile" href="/guides/"><strong>संगीत गाइड ↗</strong><small>फ़ोन और कंप्यूटर के लिए सुझाव।</small></a>
+</div>
+<h2>फ़ोन से गाना चलाएँ</h2><p>Add audio दबाएँ और अपने डिवाइस से फ़ाइल चुनें। प्लेयर में गाना चलाएँ। फ़ाइल ब्राउज़र में रहती है।</p>
+<h2 id="calculator">संगीत कैलकुलेटर</h2><p>हर गाने की औसत अवधि डालें। नतीजे में घंटे, मिनट, सेकंड और फ़ाइल का अनुमानित आकार दिखेगा। ताल जानने के लिए कम से कम दो बार टैप करें।</p>
+<div class="deck google-anno-skip">
+<form class="grid">
+<label>गाने<input id="count" type="number" required value="30" min="1" max="100000"></label>
+<label>हर गाने के मिनट<input id="minutes" type="number" required value="3" min="0" max="999"></label>
+<label>सेकंड<input id="seconds" type="number" required value="30" min="0" max="59"></label>
+<label>बिटरेट (kbps)<input id="bitrate" type="number" required value="192" min="1" max="10000"></label>
+</form>
+<strong><output id="total" aria-live="polite"></output></strong>
+<div class="line" style="margin-top:20px"><button class="hot" id="tap">ताल पर टैप करें</button><output id="tempo">— BPM</output></div>
+</div>
+<div data-placement="rectangle"></div>
+<a href="/tools/player/">लोकल म्यूज़िक प्लेयर →</a>
+</main>
+<footer class="google-anno-skip"><a href="/guides/">संगीत गाइड</a><a href="/privacy/">गोपनीयता</a><button id="share">साझा करें</button></footer>
+</body></html>
