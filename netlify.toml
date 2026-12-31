@@ -1,5 +1,5 @@
 [build]
-  command = "cd web && corepack enable && pnpm install --frozen-lockfile && pnpm --filter @opentune/extension icons && pnpm build:site && mkdir -p ../site/player && cp -R app/dist/. ../site/player/"
+  command = "node scripts/prepare-encoder.mjs && node scripts/site-index.mjs && cd web && corepack enable && pnpm install --frozen-lockfile && pnpm --filter @opentune/extension icons && pnpm build:site && mkdir -p ../site/player && cp -R app/dist/. ../site/player/"
   publish = "site"
 
 [build.environment]

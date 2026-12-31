@@ -67,7 +67,7 @@ export function MobileListening() {
         </p>
         <h1 className="type-header-emphasized">Listen on the go</h1>
         <p className="mt-3 type-body-tall text-secondary">
-          This browser can’t connect to the music extension. Use the Android app to search, play and download music, or plan your data use here.
+          <a className="text-key ot-link" href="../tools/player/">Play files from your phone</a> without an extension. For music search, streaming and downloads, use the Android app.
         </p>
         <a className="mt-5 inline-flex min-h-11 items-center gap-2 rounded-pill bg-key-bg px-5 type-body-emphasized text-white"
           href={config.androidAppUrl} target="_blank" rel="noreferrer">
