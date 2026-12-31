@@ -59,7 +59,7 @@ audio.onplay = () => {
   draw();
   record('play');
 };
-audio.onpause = draw;
+audio.onpause = () => { if (!audio.ended) range = null; draw(); };
 audio.onerror = () => { if (index >= 0) $('status').textContent = 'Cannot decode this track. Try MP3 or WAV.'; };
 $('eq').oninput = mix;
 $('reset').onclick = () => {
@@ -69,6 +69,8 @@ $('reset').onclick = () => {
 };
 
 function select(i, play = false) {
+  range = null;
+  $('preview').disabled = true;
   generation++;
   if (index >= 0) Object.assign(queue[index], {
     lyrics:$('lines').value, title:$('name').value, artist:$('artist').value,
@@ -102,6 +104,7 @@ function select(i, play = false) {
 audio.onloadedmetadata = () => {
   if (!url || !Number.isFinite(audio.duration)) return;
   if (!$('end').value) $('end').value = audio.duration.toFixed(3);
+  $('preview').disabled = false;
   $('export').disabled = false;
   mix();
 };
@@ -124,7 +127,32 @@ $('drop').ondragover = e => e.preventDefault();
 $('drop').ondrop = e => { e.preventDefault(); add(e.dataTransfer.files); };
 $('prev').onclick = () => select(index-1,true);
 $('next').onclick = () => select(index+1,true);
-audio.onended = () => { if (index+1 < queue.length) select(index+1,true); };
+let range = null;
+function finishRange() {
+  if ($('loop').checked) {
+    audio.currentTime = range.start;
+    if (audio.ended || audio.paused) audio.play().catch(unavailable);
+  } else {
+    range = null;
+    audio.pause();
+  }
+}
+audio.onended = () => {
+  if (range) finishRange();
+  else if (index+1 < queue.length) select(index+1,true);
+};
+$('preview').onclick = () => {
+  const start = $('start').valueAsNumber, end = $('end').valueAsNumber;
+  if (!(start >= 0 && end > start && end <= audio.duration + .001)) {
+    $('exportStatus').textContent = 'Choose a valid range within the track.';
+    return;
+  }
+  $('exportStatus').textContent = '';
+  range = {start,end};
+  audio.currentTime = start;
+  audio.play().catch(unavailable);
+};
+$('format').onchange = () => { $('export').textContent = 'Save ' + $('format').value.toUpperCase(); };
 $('sleep').onchange = () => {
   clearTimeout(timer);
   const minutes = Number($('sleep').value);
@@ -151,13 +179,14 @@ $('export').onclick = async () => {
   output.textContent = 'Converting…';
   $('export').disabled = true;
   try {
-    const buffer = await new OfflineAudioContext(2,1,44100).decodeAudioData(await file.arrayBuffer());
+    const rate = Number($('hz').value), format = $('format').value;
+    const buffer = await new OfflineAudioContext(2,1,rate).decodeAudioData(await file.arrayBuffer());
     if (token !== generation) return;
     if (buffer.numberOfChannels > 2) throw Error('Choose mono or stereo audio.');
     const blob = wave(buffer,$('start').valueAsNumber,$('end').valueAsNumber,
-      Number($('channels').value),$('name').value,$('artist').value);
-    save(blob,'clip.wav');
-    output.textContent = 'WAV ready · 44.1 kHz';
+      Number($('channels').value),$('name').value,$('artist').value,format);
+    save(blob,'clip.' + format);
+    output.textContent = format.toUpperCase() + ' ready · ' + rate + ' Hz';
     record('convert');
   } catch(e) {
     if (token === generation) output.textContent = e.message || 'Unable to convert this file.';
@@ -178,7 +207,10 @@ function parseLyrics() {
 function showLyrics() {
   $('lyric').textContent = cues.findLast(c => c.at <= audio.currentTime)?.text ?? (index < 0 ? 'MP3, WAV and other supported audio' : 'Local playback');
 }
-audio.ontimeupdate = showLyrics;
+audio.ontimeupdate = () => {
+  if (range && !audio.paused && audio.currentTime >= range.end) finishRange();
+  showLyrics();
+};
 lines.oninput = parseLyrics;
 $('lrc').onchange = async e => {
   const file = e.target.files[0], token = generation;

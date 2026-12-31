@@ -1,7 +1,7 @@
 // Scope deliberately excludes /player/, sign-in, and streaming services.
-const version = 'pmf-tools-1';
+const version = 'pmf-tools-2';
 const assets = ['/tools/','/tools/player/','/tools/calculators/','/tools/hi/','/tools/es/','/tools/id/','/tools/pt-br/',
-  '/tools/tools.css','/tools/common.js','/tools/calculators.js','/tools/player/player.js','/tools/player/wave.js',
+  '/tools/tools.css','/tools/common.js','/tools/language.js','/tools/calculators.js','/tools/player/player.js','/tools/player/wave.js',
   '/tools/app.webmanifest','/assets/site.css','/assets/outfit.woff2','/img/opentune-logo.svg',
   '/favicon.svg','/icon-192.png','/icon-512.png'];
 self.addEventListener('install', event => event.waitUntil(caches.open(version).then(cache => cache.addAll(assets))));

@@ -2,6 +2,7 @@
 const pages = new Set(['/', '/tools/', '/tools/player/', '/tools/calculators/',
   '/music-data-calculator/', '/player-guide/', '/addons/', '/guides/',
   '/guides/local-audio/', '/guides/audio-quality/', '/guides/android/',
+  '/guides/playlist-transfer/', '/guides/equalizer/', '/guides/audio-formats/', '/guides/loop-practice/',
   ...['hi','es','pt-br','id'].map(lang => '/tools/' + lang + '/')]);
 const events = new Set(['view','download','streaming','local','play','convert','calculate','share']);
 export default async function metrics(request) {

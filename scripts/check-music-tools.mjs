@@ -40,7 +40,7 @@ try {
   p.on('pageerror',e=>errors.push(e.message));
   const paths = [...(await readFile(site+'/sitemap.xml','utf8')).matchAll(/<loc>https:\/\/playmorefree.netlify.app(.*?)<\/loc>/g)]
     .map(m=>m[1]).filter(path=>/^\/(tools|guides)\//.test(path));
-  assert.equal(paths.length,11);
+  assert.equal(paths.length,15);
   for (const width of [320,390,768,1024,1440]) {
     await p.setViewportSize({width,height:844});
     for (const path of ['/',...paths]) {
@@ -60,6 +60,16 @@ try {
     }
     console.log('layout',width);
   }
+  await p.goto(origin+'/reports/');
+  await p.setInputFiles('#log',{name:'events.log',mimeType:'text/plain',buffer:Buffer.from([
+    'INFO {"metric":"view","page":"/"}',
+    '{"metric":"share","page":"/tools/"}',
+    'invalid',
+    JSON.stringify({message:JSON.stringify({metric:'play',page:'/tools/player/'})})
+  ].join('\n'))});
+  await p.getByText('3 events across 3 pages').waitFor();
+  await p.selectOption('#page','/tools/');
+  assert.match(await p.innerText('#pages'),/Shares 1/);
   await p.goto(origin+'/privacy/');
   assert(!await p.isChecked('#metrics'));
   await p.check('#metrics');
@@ -67,6 +77,16 @@ try {
   assert(await p.isChecked('#metrics'));
   await p.uncheck('#metrics');
   await p.goto(origin+'/tools/player/');
+  await p.evaluate(()=>Object.defineProperty(window,'Translator',{value:{
+    availability:async()=> 'available',
+    create:async()=>({translate:async text=>'ES '+text,destroy(){}})
+  }}));
+  await p.selectOption('[aria-label="Translate this page"]','es');
+  await p.waitForFunction(()=>!document.querySelector('[aria-label="Translate this page"]').disabled);
+  assert.match(await p.innerText('h1'),/^ES /);
+  assert.equal(await p.innerText('#add'),'Añadir audio');
+  await p.selectOption('[aria-label="Translate this page"]','en');
+  assert.equal(await p.innerText('#add'),'Add audio');
   await p.evaluate(()=>navigator.serviceWorker.ready.then(()=>true));
   await p.click('#share');
   assert.equal(await p.evaluate(()=>window.shared),origin+'/tools/player/');
@@ -102,6 +122,17 @@ try {
   assert.equal(output.readUInt32LE(4),output.length-8);
   assert.equal(output.readUInt32LE(output.indexOf('data')+4),88200);
   assert(output.includes('silent'));
+  await p.click('#preview');
+  await p.waitForFunction(()=>document.querySelector('audio').paused && document.querySelector('audio').currentTime>=1);
+  await p.selectOption('#hz','48000');
+  for (const [format,header,length] of [['aiff','FORM',54],['au','.snd',24]]) {
+    await p.selectOption('#format',format);
+    const [file] = await Promise.all([p.waitForEvent('download'),p.click('#export')]);
+    const bytes = await readFile(await file.path());
+    assert.equal(bytes.toString('ascii',0,4),header);
+    assert.equal(bytes.length,96000+length);
+    assert.equal(bytes.readUInt32BE(format==='au'?16:22),48000);
+  }
   await p.click('#next'); await p.click('#prev');
   assert.equal(await p.inputValue('#end'),'1');
   assert.match(await p.inputValue('#lines'),/Hello/);

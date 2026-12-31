@@ -49,10 +49,14 @@
 <div class="grid">
 <label>Start (seconds)<input type="number" id="start" value="0" min="0" step="any"></label>
 <label>End (seconds)<input type="number" id="end" min="0" step="any"></label>
-<label>WAV channels<select id="channels"><option value="2">Stereo</option><option value="1">Mono</option></select></label>
+<label>Channels<select id="channels"><option value="2">Stereo</option><option value="1">Mono</option></select></label>
+<label>Format<select id="format"><option value="wav">WAV</option><option value="aiff">AIFF</option><option value="au">AU</option></select></label>
+<label>Sample rate<select id="hz"><option>44100</option><option>48000</option><option>22050</option></select></label>
 <label>Title<input type="text" maxlength="100" id="name"></label><label>Artist<input type="text" maxlength="100" id="artist"></label>
 </div>
-<button class="hot" id="export" disabled>Save WAV</button> <output id="exportStatus" role="status"></output>
+<p>Title and artist are included in WAV exports only.</p>
+<div class="line"><button id="preview" disabled>Preview range</button><label><input type="checkbox" id="loop"> Loop range</label>
+<button class="hot" id="export" disabled>Save WAV</button></div> <output id="exportStatus" role="status"></output>
 </details>
 <details id="lyrics"><summary>Synced lyrics &amp; LRC editor</summary>
 <p>Open an LRC file or type your own lines. Place the cursor on a line and tap Stamp during playback to time it and move to the next line.</p>
@@ -63,4 +67,5 @@
 <a href="/guides/local-audio/">Read the audio editing guide →</a>
 </main>
 <footer><a href="/player/">NepTune web player</a><a href="/privacy/">Privacy</a><button id="share">Share page</button></footer>
+<script type="module" src="/tools/language.js"></script>
 </body></html>

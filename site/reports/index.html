@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'">
+<title>Website counts | PlayMoreFree</title>
+<link rel="stylesheet" href="/assets/site.css"><link rel="stylesheet" href="/tools/tools.css">
+<script defer src="report.js"></script></head>
+<body class="studio"><main><div class="eyebrow">PlayMoreFree · Reports</div>
+<h1>Website counts<span>.</span></h1>
+<p>Choose a text or JSON Lines export from your Netlify metrics function. The file stays on this device. Each count represents one opted-in action per page load, not a unique visitor. Import a single reporting period without overlapping logs.</p>
+<div class="deck"><label>Function log <input type="file" id="log" accept=".txt,.log,.jsonl,.ndjson"></label>
+<p role="status" id="status">Waiting for a file</p>
+<label>Page <select id="page"><option value="">All pages</option></select></label></div>
+<div id="counts" class="grid"></div>
+<h2>Activity by page</h2><div id="pages"></div>
+<p>These counts exclude visitors who decline analytics. For earnings and search performance use AdSense and Search Console.</p>
+</main></body></html>

@@ -1,5 +1,5 @@
 // PCM16 RIFF with optional LIST/INFO tags. Always write a new file.
-export function wave(buffer, start, end, channels, title, artist) {
+export function wave(buffer, start, end, channels, title, artist, format = 'wav') {
   const rate = buffer.sampleRate;
   const from = Math.round(start * rate);
   const frames = Math.min(buffer.length, Math.round(end * rate)) - from;
@@ -34,5 +34,29 @@ export function wave(buffer, start, end, channels, title, artist) {
     if (channels === 1) pcm.setInt16(i*2,sample((a+b)/2),true);
     else { pcm.setInt16(i*4,sample(a),true); pcm.setInt16(i*4+2,sample(b),true); }
   }
-  return new Blob([header,pcm],{type:'audio/wav'});
+  if (format === 'wav') return new Blob([header,pcm],{type:'audio/wav'});
+  // AIFF and AU both use signed big-endian PCM16.
+  for (let i=0;i<bytes;i+=2) pcm.setInt16(i,pcm.getInt16(i,true));
+  if (format === 'au') {
+    const au = new Uint32Array([0x2e736e64,24,bytes,3,rate,channels]);
+    const data = new DataView(new ArrayBuffer(24));
+    au.forEach((n,i)=>data.setUint32(i*4,n));
+    return new Blob([data,pcm],{type:'audio/basic'});
+  }
+  const aiff = new DataView(new ArrayBuffer(54));
+  aiff.setUint32(0,0x464f524d); // FORM
+  aiff.setUint32(4,bytes+46);
+  aiff.setUint32(8,0x41494646); // AIFF
+  aiff.setUint32(12,0x434f4d4d); // COMM
+  aiff.setUint32(16,18);
+  aiff.setUint16(20,channels);
+  aiff.setUint32(22,frames);
+  aiff.setUint16(26,16);
+  // 80-bit extended sample rate with explicit leading bit.
+  const exponent = Math.floor(Math.log2(rate));
+  aiff.setUint16(28,16383+exponent);
+  aiff.setUint32(30,rate*2**(31-exponent));
+  aiff.setUint32(38,0x53534e44); // SSND
+  aiff.setUint32(42,bytes+8);
+  return new Blob([aiff,pcm],{type:'audio/aiff'});
 }
