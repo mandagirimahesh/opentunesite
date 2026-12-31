@@ -58,7 +58,16 @@ try {
   await context.route('**/*',route=>route.request().url().startsWith(origin+'/') && route.request().method()==='GET' ? route.continue() : route.abort());
   const p = await context.newPage();
   // The third-party review drawer cannot initialize with external requests blocked.
-  if (preview) p.on('domcontentloaded',()=>p.addStyleTag({content:'iframe[title="Netlify Drawer"]{display:none!important}'}).catch(()=>{}));
+  if (preview) await p.addInitScript(()=>{
+    const observer = new MutationObserver(()=>{
+      const host=document.querySelector('[data-netlify-deploy-id][data-netlify-site-id]');
+      if (host) {
+        host.remove();
+        observer.disconnect();
+      }
+    });
+    observer.observe(document,{childList:true,subtree:true,attributes:true,attributeFilter:['data-netlify-deploy-id','data-netlify-site-id']});
+  });
   p.setDefaultTimeout(preview?30000:6000);
   const errors = [];
   p.on('pageerror',e=>errors.push(e.message));
