@@ -1,7 +1,7 @@
 import { wave } from './wave.js';
 import { encode, estimateTempo } from './advanced.js';
 import { library } from './library.js';
-import { record } from '../common.js';
+import '../common.js';
 
 const $ = id => document.getElementById(id);
 const audio = document.querySelector('audio');
@@ -59,7 +59,7 @@ audio.onpointerdown = () => { try { connect().catch(unavailable); } catch { unav
 audio.onplay = () => {
   try { connect().catch(unavailable); } catch { unavailable(); }
   draw();
-  record('play');
+
 };
 audio.onpause = () => { if (!audio.ended) range = null; draw(); };
 audio.onerror = () => { if (index >= 0) $('status').textContent = 'Cannot decode this track. Try MP3 or WAV.'; };
@@ -240,7 +240,7 @@ $('export').onclick = async () => {
       if (token!==generation) return;
       save(result,'clip.'+format);
       output.textContent = 'Export ready';
-      record('convert');
+
       return;
     }
     const buffer = await new OfflineAudioContext(2,1,rate).decodeAudioData(await file.arrayBuffer());
@@ -250,7 +250,7 @@ $('export').onclick = async () => {
       Number($('channels').value),$('name').value,$('artist').value,format);
     save(blob,'clip.' + format);
     output.textContent = format.toUpperCase() + ' ready · ' + rate + ' Hz';
-    record('convert');
+
   } catch(e) {
     if (token === generation) output.textContent = e.message || 'Unable to convert this file.';
   } finally { if (token === generation) $('export').disabled = false; }

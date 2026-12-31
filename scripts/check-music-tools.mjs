@@ -4,11 +4,6 @@ import {createServer} from 'node:http';
 import {readFile} from 'node:fs/promises';
 import {extname,resolve,sep} from 'node:path';
 import assert from 'node:assert/strict';
-import metrics from '../netlify/functions/metrics.mjs';
-import report from '../netlify/functions/report.mjs';
-delete process.env.METRICS_REDIS_URL;
-delete process.env.METRICS_REDIS_TOKEN;
-delete process.env.REPORT_KEY;
 const {chromium} = createRequire(import.meta.url)('playwright');
 const site = resolve('site');
 const types = {'.html':'text/html; charset=utf-8','.css':'text/css','.js':'text/javascript','.svg':'image/svg+xml','.woff2':'font/woff2','.webmanifest':'application/manifest+json'};
@@ -21,28 +16,6 @@ const server = createServer(async(req,res) => {
     res.writeHead(200,{'Content-Type':extname(file)==='.wasm'?'application/wasm':types[extname(file)]||'application/octet-stream'}).end(data);
   } catch {res.writeHead(404).end();}
 });
-const request = (data,headers={})=>metrics(new Request('https://playmorefree.netlify.app/.netlify/functions/metrics',
-  {method:'POST',headers:{origin:'https://playmorefree.netlify.app',...headers},body:JSON.stringify(data)}));
-const payload = {page:'/tools/',event:'view'};
-assert.equal((await request(payload)).status,502); // No storage bound outside Netlify.
-assert.equal((await report(new Request('http://localhost/'))).status,403);
-const originalFetch=globalThis.fetch;
-process.env.METRICS_REDIS_URL='https://fixture.invalid';
-process.env.METRICS_REDIS_TOKEN='fixture';
-process.env.REPORT_KEY='x'.repeat(32);
-const reportRequest=key=>report(new Request('http://localhost/',{method:'POST',headers:{authorization:'Bearer '+key}}));
-assert.equal((await reportRequest('bad')).status,403);
-globalThis.fetch=async(_,opts)=>{
-  const [cmd]=JSON.parse(opts.body);
-  if(cmd[0]==='HGETALL') return Response.json([{result:['/tools/|view','3']}]);
-  assert.match(cmd[2],/^\/tools\/.*\|(seen-0-rectangle-mobile|local)$/);
-  return Response.json([{result:1}]);
-};
-assert.equal((await request({...payload,event:'seen-0-rectangle-mobile'})).status,204);
-assert.equal((await (await reportRequest(process.env.REPORT_KEY)).json())[0].count,3);
-assert.equal((await request({...payload,page:'/private'})).status,400);
-assert.equal((await request(payload,{dnt:'1'})).status,403);
-assert.equal((await request(payload,{origin:'https://example.org'})).status,403);
 const browser = await chromium.launch({channel:'chrome'});
 try {
   await new Promise(done=>server.listen(0,'127.0.0.1',done));
@@ -72,17 +45,11 @@ try {
   const paths = [...(await readFile(site+'/sitemap.xml','utf8')).matchAll(/<loc>https:\/\/playmorefree.netlify.app(.*?)<\/loc>/g)]
     .map(m=>m[1]).filter(path=>/^\/(tools|guides)\//.test(path));
   assert.equal(paths.length,45);
-  for (const path of paths.filter(path=>/^\/tools\/(?:[a-z-]+\/)?(?:gain|merge|pitch|tempo|ringtone|silence)\/$/.test(path))) {
-    assert.match(await readFile(site+path+'index.html','utf8'),/src="\/tools\/common.js"/);
-    assert.equal((await request({page:path,event:'local'})).status,204);
-  }
-  globalThis.fetch=originalFetch;
-  delete process.env.METRICS_REDIS_URL;
   if (preview) {
     const sitemap=await context.request.get(origin+'/sitemap.xml');
     assert.match(sitemap.headers()['x-robots-tag']||'',/noindex/);
     assert.equal((await sitemap.text()).trim(),(await readFile(site+'/sitemap.xml','utf8')).replaceAll('\r','').trim());
-    for(const path of ['/player/','/reports/','/ads.txt','/robots.txt']) {
+    for(const path of ['/player/','/ads.txt','/robots.txt']) {
       const response=await context.request.get(origin+path);
       assert.equal(response.status(),200,path);
     }
@@ -110,27 +77,11 @@ try {
   await p.locator('a[href*="tool=merge"]').click();
   await p.waitForSelector('#merge.selected-tool');
   assert(await p.isChecked('#merge'));
-  await p.goto(origin+'/reports/');
-  await p.setInputFiles('#revenue',{name:'ads.csv',mimeType:'text/csv',buffer:Buffer.from('2026-01-01,Rectangle,500,2.50')});
-  await p.getByText(/RPM 5.00/).waitFor();
-  await p.setInputFiles('#log',{name:'events.log',mimeType:'text/plain',buffer:Buffer.from([
-    'INFO {"metric":"view","page":"/"}',
-    '{"metric":"share","page":"/tools/"}',
-    '{"metric":"seen-0-rectangle-mobile","page":"/tools/"}',
-    '{"metric":"shift-desktop","page":"/tools/"}',
-    'invalid',
-    JSON.stringify({message:JSON.stringify({metric:'play',page:'/tools/player/'})})
-  ].join('\n'))});
-  await p.getByText('5 events across 3 pages').waitFor();
-  assert.match(await p.innerText('#pages'),/mobile rectangle slot 1 visible 1.*desktop layout shifts 1/);
-  await p.selectOption('#page','/tools/');
-  assert.match(await p.innerText('#pages'),/Shares 1/);
   await p.goto(origin+'/privacy/');
-  assert(!await p.isChecked('#metrics'));
-  await p.check('#metrics');
-  await p.reload();
-  assert(await p.isChecked('#metrics'));
-  await p.uncheck('#metrics');
+  assert.equal(await p.locator('#metrics').count(),0);
+  for (const route of ['/reports/','/.netlify/functions/report','/.netlify/functions/metrics']) {
+    assert.equal((await context.request.get(origin+route)).status(),404,route);
+  }
   await p.goto(origin+'/tools/player/');
   await p.evaluate(()=>Object.defineProperty(window,'Translator',{value:{
     availability:async()=> 'available',
@@ -247,5 +198,5 @@ try {
   await p.goto(origin+'/tools/calculators/');
   assert.match(await p.innerText('#total'),/01:45:00/);
   assert.deepEqual(errors,[]);
-  console.log('Playback, trim, WAV tags, LRC, sharing, metrics and offline checks passed');
+  console.log('Playback, trim, WAV tags, LRC, sharing, analytics removal and offline checks passed');
 } finally {await browser.close();server.close();}

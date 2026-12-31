@@ -1,5 +1,5 @@
 // Scope deliberately excludes /player/, sign-in, and streaming services.
-const version = 'pmf-tools-3';
+const version = 'pmf-tools-4';
 const assets = ['/tools/','/tools/player/','/tools/calculators/','/tools/hi/','/tools/es/','/tools/id/','/tools/pt-br/',
   '/tools/tools.css','/tools/common.js','/tools/language.js','/tools/calculators.js','/tools/player/player.js','/tools/player/wave.js',
   '/tools/player/advanced.js','/tools/player/library.js','/tools/app.webmanifest','/assets/site.css','/assets/outfit.woff2','/img/opentune-logo.svg',

@@ -1,4 +1,4 @@
-import {record} from './common.js';
+import './common.js';
 const form = document.querySelector('form');
 const $ = id => document.getElementById(id);
 const format = new Intl.NumberFormat(document.documentElement.lang,{maximumFractionDigits:3});
@@ -10,7 +10,7 @@ function calculate() {
   $('total').textContent = duration + '  ·  ' + format.format(mb) + ' MB  ·  ' + format.format(mb/1000) + ' GB';
 }
 form.oninput = calculate;
-form.onchange = () => record('calculate');
+
 form.onsubmit = e => e.preventDefault();
 calculate();
 let taps = [];
@@ -19,5 +19,5 @@ $('tap').onclick = () => {
   if (now-taps.at(-1)>3000) taps = [];
   taps = [...taps.slice(-8),now];
   $('tempo').textContent = taps.length < 2 ? '…' : Math.round(60000*(taps.length-1)/(now-taps[0]))+' BPM';
-  if (taps.length === 2) record('calculate');
+
 };
