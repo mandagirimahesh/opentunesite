@@ -1,0 +1,6 @@
+{
+  "name": "playmorefree-functions",
+  "private": true,
+  "packageManager": "pnpm@12.11.2",
+  "dependencies": { "@netlify/blobs": "11.1.15" }
+}

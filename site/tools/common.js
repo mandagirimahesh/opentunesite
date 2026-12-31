@@ -19,7 +19,7 @@ function consent() {
 
 const seen = new Set();
 export function record(event) {
-  if (location.origin !== 'https://playmorefree.netlify.app' || !consent() || seen.has(event)) return;
+  if (!['https://playmorefree.netlify.app','https://deploy-preview-1--playmorefree.netlify.app'].includes(location.origin) || !consent() || seen.has(event)) return;
   seen.add(event);
   const page = location.pathname;
   fetch('/.netlify/functions/metrics',{method:'POST',credentials:'omit',referrerPolicy:'no-referrer',

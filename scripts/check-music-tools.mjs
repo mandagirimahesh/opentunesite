@@ -24,8 +24,8 @@ const server = createServer(async(req,res) => {
 const request = (data,headers={})=>metrics(new Request('https://playmorefree.netlify.app/.netlify/functions/metrics',
   {method:'POST',headers:{origin:'https://playmorefree.netlify.app',...headers},body:JSON.stringify(data)}));
 const payload = {page:'/tools/',event:'view'};
-assert.equal((await request(payload)).status,204);
-assert.equal((await report(new Request('http://localhost/'))).status,503);
+assert.equal((await request(payload)).status,502); // No storage bound outside Netlify.
+assert.equal((await report(new Request('http://localhost/'))).status,403);
 const originalFetch=globalThis.fetch;
 process.env.METRICS_REDIS_URL='https://fixture.invalid';
 process.env.METRICS_REDIS_TOKEN='fixture';
@@ -35,13 +35,11 @@ assert.equal((await reportRequest('bad')).status,403);
 globalThis.fetch=async(_,opts)=>{
   const [cmd]=JSON.parse(opts.body);
   if(cmd[0]==='HGETALL') return Response.json([{result:['/tools/|view','3']}]);
-  assert.equal(cmd[2],'/tools/|seen-0-rectangle-mobile');
+  assert.match(cmd[2],/^\/tools\/.*\|(seen-0-rectangle-mobile|local)$/);
   return Response.json([{result:1}]);
 };
 assert.equal((await request({...payload,event:'seen-0-rectangle-mobile'})).status,204);
 assert.equal((await (await reportRequest(process.env.REPORT_KEY)).json())[0].count,3);
-globalThis.fetch=originalFetch;
-delete process.env.METRICS_REDIS_URL;
 assert.equal((await request({...payload,page:'/private'})).status,400);
 assert.equal((await request(payload,{dnt:'1'})).status,403);
 assert.equal((await request(payload,{origin:'https://example.org'})).status,403);
@@ -78,6 +76,8 @@ try {
     assert.match(await readFile(site+path+'index.html','utf8'),/src="\/tools\/common.js"/);
     assert.equal((await request({page:path,event:'local'})).status,204);
   }
+  globalThis.fetch=originalFetch;
+  delete process.env.METRICS_REDIS_URL;
   if (preview) {
     const sitemap=await context.request.get(origin+'/sitemap.xml');
     assert.match(sitemap.headers()['x-robots-tag']||'',/noindex/);

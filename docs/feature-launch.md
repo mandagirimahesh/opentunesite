@@ -8,11 +8,13 @@ Run `node scripts/check-music-tools.mjs` with Playwright and Chrome available. C
 
 ## Optional reporting
 
-Set these secrets in the Netlify Functions environment only. Use separate preview and production data stores.
+Netlify Blobs is the default. Preview #1 and production use separate stores. Run `pnpm install --frozen-lockfile` at the root and `node scripts/check-activity.mjs` to test with local storage. The dashboard requires a private key. Only its verifier is committed. The original key is in the ignored .private directory on the configuring workstation. Keep it out of version control and the publish directory. Override the verifier by setting REPORT_KEY in Netlify Functions and redeploying. Use a separate production key before release.
+
+The Redis settings below are optional as a pair for production. Preview #1 always uses Netlify Blobs.
 
 - METRICS_REDIS_URL is the HTTPS Redis REST base URL supporting /pipeline, without a trailing slash.
 - METRICS_REDIS_TOKEN is the store access token.
-- REPORT_KEY is a random secret of at least 32 characters. Enter it only on the trusted /reports/ page.
+- REPORT_KEY should be a random secret of at least 32 characters. Enter it only on a trusted /reports/ page.
 
 Verify unauthorized requests fail and a consented visit increments the correct daily count. Compare the 14-day report with an AdSense CSV grouped by date and ad unit. Slot visibility is an estimate. Use AdSense for actual impressions and earnings.
 

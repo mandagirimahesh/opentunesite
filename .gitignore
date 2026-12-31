@@ -31,6 +31,8 @@ website-reports/
 
 # Browser player generated dependencies and bundles
 /web/**/node_modules/
+/node_modules/
+/.private/
 /web/**/dist/
 /web/extension/.wxt/
 /web/extension/.output/
