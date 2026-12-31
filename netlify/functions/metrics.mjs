@@ -4,6 +4,10 @@ const pages = new Set(['/', '/tools/', '/tools/player/', '/tools/calculators/',
   '/guides/local-audio/', '/guides/audio-quality/', '/guides/android/',
   '/guides/playlist-transfer/', '/guides/equalizer/', '/guides/audio-formats/', '/guides/loop-practice/',
   ...['hi','es','pt-br','id'].map(lang => '/tools/' + lang + '/')]);
+for (const prefix of ['', 'hi/', 'es/', 'pt-br/', 'id/']) {
+  for (const slug of ['merge','gain','pitch','tempo','ringtone','silence'])
+    pages.add('/tools/'+prefix+slug+'/');
+}
 const events = new Set(['view','download','streaming','local','play','convert','calculate','share']);
 export default async function metrics(request) {
   if (request.method !== 'POST' || request.headers.get('origin') !== 'https://playmorefree.netlify.app' ||

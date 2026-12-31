@@ -43,6 +43,7 @@ for (const [i,lang] of languages.entries()) {
 <link rel="canonical" href="${origin+path}">
 ${languages.map((l,j)=>'<link rel="alternate" hreflang="'+l+'" href="'+origin+url(slug,j)+'">').join('\n')}
 <link rel="stylesheet" href="/assets/site.css"><link rel="stylesheet" href="/tools/tools.css">
+<script type="module" src="/tools/common.js"></script>
 <script type="application/ld+json">${JSON.stringify({'@context':'https://schema.org','@type':'BreadcrumbList',itemListElement:crumbs})}</script>
 </head><body class="studio"><header><a href="/">PlayMoreFree</a><a href="${base}">${more[i]}</a></header>
 <main><h1>${title}</h1><p>${description}</p><div class="deck"><p>${tip}</p><a href="${link}">${action[i]} →</a></div>

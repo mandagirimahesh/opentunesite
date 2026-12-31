@@ -48,23 +48,39 @@ assert.equal((await request(payload,{origin:'https://example.org'})).status,403)
 const browser = await chromium.launch({channel:'chrome'});
 try {
   await new Promise(done=>server.listen(0,'127.0.0.1',done));
-  const origin = 'http://127.0.0.1:'+server.address().port;
+  const preview = process.argv.includes('--preview');
+  const origin = preview ? 'https://deploy-preview-1--playmorefree.netlify.app' : 'http://127.0.0.1:'+server.address().port;
   const context = await browser.newContext({reducedMotion:'reduce'});
   await context.addInitScript(() => {
     Object.defineProperty(navigator,'share',{value:undefined});
     Object.defineProperty(navigator,'clipboard',{value:{writeText:async url=>{window.shared=url;}}});
   });
-  await context.route('**/*',route=>route.request().url().startsWith(origin+'/') ? route.continue() : route.abort());
+  await context.route('**/*',route=>route.request().url().startsWith(origin+'/') && route.request().method()==='GET' ? route.continue() : route.abort());
   const p = await context.newPage();
-  p.setDefaultTimeout(6000);
+  // The third-party review drawer cannot initialize with external requests blocked.
+  if (preview) p.on('domcontentloaded',()=>p.addStyleTag({content:'iframe[title="Netlify Drawer"]{display:none!important}'}).catch(()=>{}));
+  p.setDefaultTimeout(preview?30000:6000);
   const errors = [];
   p.on('pageerror',e=>errors.push(e.message));
   const paths = [...(await readFile(site+'/sitemap.xml','utf8')).matchAll(/<loc>https:\/\/playmorefree.netlify.app(.*?)<\/loc>/g)]
     .map(m=>m[1]).filter(path=>/^\/(tools|guides)\//.test(path));
   assert.equal(paths.length,45);
-  for (const width of [320,390,768,1024,1440]) {
+  for (const path of paths.filter(path=>/^\/tools\/(?:[a-z-]+\/)?(?:gain|merge|pitch|tempo|ringtone|silence)\/$/.test(path))) {
+    assert.match(await readFile(site+path+'index.html','utf8'),/src="\/tools\/common.js"/);
+    assert.equal((await request({page:path,event:'local'})).status,204);
+  }
+  if (preview) {
+    const sitemap=await context.request.get(origin+'/sitemap.xml');
+    assert.match(sitemap.headers()['x-robots-tag']||'',/noindex/);
+    assert.equal((await sitemap.text()).trim(),(await readFile(site+'/sitemap.xml','utf8')).replaceAll('\r','').trim());
+    for(const path of ['/player/','/reports/','/ads.txt','/robots.txt']) {
+      const response=await context.request.get(origin+path);
+      assert.equal(response.status(),200,path);
+    }
+  }
+  for (const width of preview?[390,1440]:[320,390,768,1024,1440]) {
     await p.setViewportSize({width,height:844});
-    for (const path of ['/',...paths]) {
+    for (const path of ['/',...(preview?['/tools/','/tools/es/merge/','/tools/player/','/tools/calculators/']:paths)]) {
       assert.equal((await p.goto(origin+path)).status(),200);
       assert(await p.evaluate(()=>document.body.scrollWidth<=innerWidth+1),path+' overflow '+width);
       if (path==='/') {
@@ -91,10 +107,13 @@ try {
   await p.setInputFiles('#log',{name:'events.log',mimeType:'text/plain',buffer:Buffer.from([
     'INFO {"metric":"view","page":"/"}',
     '{"metric":"share","page":"/tools/"}',
+    '{"metric":"seen-0-rectangle-mobile","page":"/tools/"}',
+    '{"metric":"shift-desktop","page":"/tools/"}',
     'invalid',
     JSON.stringify({message:JSON.stringify({metric:'play',page:'/tools/player/'})})
   ].join('\n'))});
-  await p.getByText('3 events across 3 pages').waitFor();
+  await p.getByText('5 events across 3 pages').waitFor();
+  assert.match(await p.innerText('#pages'),/mobile rectangle slot 1 visible 1.*desktop layout shifts 1/);
   await p.selectOption('#page','/tools/');
   assert.match(await p.innerText('#pages'),/Shares 1/);
   await p.goto(origin+'/privacy/');
@@ -168,7 +187,7 @@ try {
   let mp3;
   for (const [format,magic] of [['mp3','ID3'],['flac','fLaC'],['ogg','OggS'],['aac','']]) {
     await p.selectOption('#format',format);
-    const [file] = await Promise.all([p.waitForEvent('download',{timeout:18000}),p.click('#export')]);
+    const [file] = await Promise.all([p.waitForEvent('download',{timeout:preview?90000:18000}),p.click('#export')]);
     const bytes = await readFile(await file.path());
     if(format==='mp3') mp3=bytes;
     assert(bytes.length>100);
