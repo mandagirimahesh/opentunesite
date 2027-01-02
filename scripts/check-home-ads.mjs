@@ -5,7 +5,7 @@ const {chromium}=createRequire(import.meta.url)('playwright');
 const browser=await chromium.launch({channel:'chrome'});
 const origin='https://playmorefree.netlify.app';
 try {
-  for(const [width,state] of [[390,'filled'],[768,'filled'],[1024,'filled'],[1440,'filled'],[1440,'unfilled'],[1440,'blocked']]){
+  for(const [width,state] of [[390,'filled'],[768,'filled'],[1024,'filled'],[1440,'filled'],[1536,'filled'],[1536,'unfilled'],[1536,'blocked']]){
     const page=await browser.newPage({viewport:{width,height:850},reducedMotion:'reduce'});
     await page.route('**/*',route=>{
       const u=new URL(route.request().url());
@@ -30,6 +30,15 @@ try {
       }
     }
     assert.equal(await slots.count(),state==='filled'?(width<768?6:3):0);
+    assert.equal(await page.locator('#main.google-anno-skip').count(),1);
+    assert.equal(await page.locator('.aertune iframe, .looks-head iframe, #everywhere iframe, #everywhere [data-placement]').count(),0);
+    if(width>=768){
+      const gap=await page.evaluate(()=>{
+        const bottom=document.querySelector('.aertune').getBoundingClientRect().bottom;
+        return document.querySelector('#download .android').getBoundingClientRect().top-bottom;
+      });
+      assert(gap>0 && gap<=(state==='filled'?260:90), 'AerTune gap '+gap);
+    }
     if(width>=768 && state==='filled'){
       const rows=await slots.evaluateAll(items=>items.map(el=>{
         const ad=el.querySelector('ins').getBoundingClientRect();

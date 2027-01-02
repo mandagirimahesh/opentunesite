@@ -410,21 +410,23 @@ h3 { font-size: var(--step-1); font-weight: 650; line-height: 1.25; letter-spaci
 .intro-placement.ad-ready { margin: 10px 0; }
 @media (min-width: 768px) {
   .hero-in .intro-placement, #main > .compact-ad { display: none; }
+  #main { --ad-gap: clamp(32px, 3vw, 48px); }
+  #main > .section:has(+ .section-ad) { padding-bottom: clamp(56px, 6vw, 88px); }
   .section-ad.ad-ready {
-    margin-bottom: clamp(56px, 7vw, 100px);
-    padding-block: 24px 30px;
+    margin-bottom: var(--ad-gap);
+    padding-block: 14px 18px;
     border-block: 1px solid var(--line);
     background: linear-gradient(90deg, transparent, var(--glass), transparent);
   }
-  .section-ad.ad-ready[data-wide-unit] { min-height: 176px; }
+  .section-ad.ad-ready[data-wide-unit] { min-height: 150px; }
   .section-ad.ad-ready > span {
     font-size: .7rem;
     letter-spacing: .12em;
     text-transform: uppercase;
-    margin-bottom: 14px;
+    margin-bottom: 8px;
   }
-  .section:has(+ .section-ad.ad-ready):not(:has(+ .section-ad ins[data-ad-status="unfilled"])) {
-    padding-bottom: clamp(56px, 7vw, 100px);
+  #main > .section:has(+ .section-ad.ad-ready):not(:has(+ .section-ad ins[data-ad-status="unfilled"])) {
+    padding-bottom: var(--ad-gap);
   }
   .section-ad.ad-ready[data-placement="multiplex"] { margin-bottom: 0; }
 }
