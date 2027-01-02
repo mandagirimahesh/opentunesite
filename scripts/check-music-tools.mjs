@@ -60,6 +60,14 @@ try {
       assert.equal((await p.goto(origin+path)).status(),200);
       assert(await p.evaluate(()=>document.body.scrollWidth<=innerWidth+1),path+' overflow '+width);
       if (path==='/') {
+        assert.equal(await p.locator('[data-latest-apk]:visible').count(),width<768?1:5);
+        if (width<768) {
+          await p.click('.nav .phone-download');
+          assert.equal(new URL(p.url()).hash,'#android-apk');
+          const apk=p.locator('#android-apk [data-latest-apk]');
+          await p.waitForFunction(()=>document.querySelector('#android-apk [data-latest-apk]').getBoundingClientRect().bottom<=innerHeight);
+          assert.match(await apk.getAttribute('href'),/^https:\/\/github\.com\/justshivv\/Opentune\/releases\//);
+        }
         assert(await p.evaluate(()=>[...document.querySelectorAll('.nav a')].every(a=>a.getBoundingClientRect().right<=innerWidth)), 'nav '+width);
       }
       if (await p.locator('#count').count()) {

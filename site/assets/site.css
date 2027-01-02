@@ -177,6 +177,16 @@ h3 { font-size: var(--step-1); font-weight: 650; line-height: 1.25; letter-spaci
 .nav-links a:active { color: var(--ink); background: var(--glass-2); }
 .nav .btn { min-height: 44px; padding: 9px 20px; font-size: 0.98rem; }
 @media (max-width: 880px) { .nav-links .opt { display: none; } }
+.phone-download { display: none !important; }
+@media (max-width: 767.98px) {
+  .nav .phone-download, #everywhere .phone-download, .footer .phone-download { display: inline-flex !important; }
+  .closing .phone-download { display: block !important; }
+  .nav [data-latest-apk], .hero [data-latest-apk], #download [data-latest-apk],
+  #everywhere .tv-download, .nav-links .download-link, .footer a[href="#download"] {
+    display: none !important;
+  }
+  .nav .btn.phone-download { padding-inline: 12px; font-size: .875rem; }
+}
 @media (max-width: 560px) {
   .nav { padding-top: 10px; }
   .nav-links { display: none; }
